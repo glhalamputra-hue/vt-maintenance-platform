@@ -1,0 +1,8 @@
+{
+  "name": "Reporting Engginering Bulilding App",
+  "description": "Open-source vertical transportation maintenance problem reporting, preventive tracking, and operational dashboard platform for Grand Indonesia (Portfolio Dummy Data Edition).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
