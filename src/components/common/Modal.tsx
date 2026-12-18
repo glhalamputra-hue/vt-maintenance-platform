@@ -2,6 +2,7 @@ import React, { useEffect, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { ZzzBarcode, ZzzCornerBrackets, ZzzHazardBar } from './ZzzChrome.js';
+import { useTheme } from '../../context/ThemeContext.js';
 
 interface ModalProps {
   isOpen: boolean;
@@ -22,6 +23,8 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = 'lg',
   accent
 }) => {
+  const { isProfessional } = useTheme();
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -50,7 +53,41 @@ export const Modal: React.FC<ModalProps> = ({
 
   const isOrangeAccent = accent === 'crimson' || accent === 'yellow';
 
-  const modalNode = (
+  const modalNode = isProfessional ? (
+    <div className="vt-modal-stage fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+      <div
+        className="vt-modal-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
+
+      <div
+        className={`vt-modal-pop relative w-full ${maxWidthClasses} z-10 my-auto flex flex-col max-h-[92vh] rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden`}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-start justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-900/70 shrink-0">
+          <div className="pr-4">
+            <h3 className="text-base font-bold leading-tight text-[#0F172A] dark:text-[#F8FAFC]">
+              {title}
+            </h3>
+            {subtitle && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg min-w-[34px] min-h-[34px] flex items-center justify-center cursor-pointer text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-[#F8FAFC] transition-colors"
+            aria-label="Close dialog"
+          >
+            <X className="w-5 h-5 stroke-[2]" />
+          </button>
+        </div>
+
+        <div className="vt-modal-body relative z-10 p-5 overflow-y-auto flex-1">{children}</div>
+      </div>
+    </div>
+  ) : (
     <div className="vt-modal-stage fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div

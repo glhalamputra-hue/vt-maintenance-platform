@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
 import { LogoProvider } from './context/LogoContext.js';
-import { ThemeProvider } from './context/ThemeContext.js';
+import { ThemeProvider, useTheme } from './context/ThemeContext.js';
 import { VendorKpiProvider, VendorKpiSubView, useVendorKpi } from './context/VendorKpiContext.js';
 import { LogoModal } from './components/common/LogoModal.js';
 import { LoginPage } from './pages/LoginPage.js';
@@ -45,9 +45,13 @@ import { ElevatorLoader, SPRING_SNAPPY } from './components/common/PlayfulMotion
 import { SuccessSoundToast } from './components/common/SuccessSoundToast.js';
 import { HandOverModal } from './components/tickets/HandOverModal.js';
 import { CustomCursorOverlay } from './components/common/CustomCursorOverlay.js';
+import { ZzzPageShutter } from './components/common/ZzzPageShutter.js';
+import { ZzzCommandPalette } from './components/common/ZzzCommandPalette.js';
+import { playUiSound } from './utils/soundEffects.js';
 
 function MainApp() {
   const { user, loading } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const { data: vendorKpiData } = useVendorKpi();
   const [activeModule, setActiveModule] = useState<AppModule>('call-center');
   const [currentView, setCurrentView] = useState<string>('dashboard');
@@ -78,8 +82,26 @@ function MainApp() {
   const [breakdownInitialUnitType, setBreakdownInitialUnitType] = useState<'ALL' | 'Elevator' | 'Eskalator'>('ALL');
   const [showEntryNotification, setShowEntryNotification] = useState(false);
   const [showHandOverModal, setShowHandOverModal] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const entryPopupShownForUserRef = useRef<number | null>(null);
+
+  // Global Ctrl+K / Cmd+K shortcut for ZZZ Quick Command Palette
+  useEffect(() => {
+    if (!user) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette((prev) => {
+          const next = !prev;
+          if (next) playUiSound('palette');
+          return next;
+        });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [user]);
 
   const fetchBadgeCounts = async () => {
     try {
@@ -376,6 +398,14 @@ function MainApp() {
           onExport={activeModule === 'vendor-kpi' ? undefined : handleGlobalExport}
           onOpenInbox={() => setShowEntryNotification(true)}
           onOpenHandOver={() => setShowHandOverModal(true)}
+          onOpenCommandPalette={() => {
+            playUiSound('palette');
+            setShowCommandPalette(true);
+          }}
+          openTicketCount={openTicketCount}
+          pendingApprovalCount={pendingApprovalCount}
+          pendingPmApprovalCount={pendingPmApprovalCount}
+          pendingCategorizationCount={pendingCategorizationCount}
           inboxBadgeCount={
             activeModule === 'report-category'
               ? pendingCategorizationCount
@@ -688,6 +718,31 @@ function MainApp() {
       <HandOverModal
         isOpen={showHandOverModal}
         onClose={() => setShowHandOverModal(false)}
+      />
+
+      {/* ZZZ Diagonal Wipe / Shutter Page Transition */}
+      <ZzzPageShutter
+        transitionKey={`${activeModule}:${currentView}`}
+        label={getViewTitle()}
+      />
+
+      {/* ZZZ Quick Command Palette (Ctrl+K) */}
+      <ZzzCommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        userRole={user.role}
+        isDark={isDark}
+        onNavigate={(view, mod) => {
+          if (mod && mod !== activeModule) {
+            setActiveModule(mod);
+          }
+          navigateTo(view);
+        }}
+        onToggleTheme={toggleTheme}
+        onRefresh={handleGlobalRefresh}
+        onOpenInbox={() => setShowEntryNotification(true)}
+        onOpenHandOver={() => setShowHandOverModal(true)}
+        onOpenExport={activeModule === 'vendor-kpi' ? undefined : handleGlobalExport}
       />
     </div>
   );

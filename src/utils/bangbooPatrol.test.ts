@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {
   createInitialBangboos,
   stepBangbooPatrol,
-  triggerBangbooReaction
+  stepBangbooPatrolWithSnack,
+  triggerBangbooReaction,
+  triggerSquadBoost,
+  triggerSquadRally
 } from './bangbooPatrol.ts';
 
 test('createInitialBangboos returns Eous, Safety, and Amillion inside bounds', () => {
@@ -46,4 +49,28 @@ test('triggerBangbooReaction pauses horizontal movement during celebration and c
   const reactedAgain = triggerBangbooReaction(reacted, 'safety', 1.4);
   const safetySecond = reactedAgain.find((b) => b.id === 'safety')!;
   assert.notEqual(safetySecond.activeQuote, safety.activeQuote);
+});
+
+test('triggerSquadRally activates celebration on all 3 agents and triggerSquadBoost speeds movement', () => {
+  const initial = createInitialBangboos();
+  const rallied = triggerSquadRally(initial, 1.6);
+  assert.ok(rallied.every((a) => a.reactTimer === 1.6 && a.reactionCount === 1));
+
+  const boosted = triggerSquadBoost(initial, 3.0);
+  const normalStep = stepBangbooPatrol(
+    initial.map((a) => ({ ...a, pauseTimer: 0 })),
+    0.05
+  );
+  const boostStep = stepBangbooPatrol(boosted, 0.05);
+  const normalDx = Math.abs(normalStep[0].x - initial[0].x);
+  const boostDx = Math.abs(boostStep[0].x - initial[0].x);
+  assert.ok(boostDx > normalDx * 2);
+});
+
+test('stepBangbooPatrolWithSnack guides Bangboos toward snack and marks winner when reached', () => {
+  const initial = createInitialBangboos();
+  const result = stepBangbooPatrolWithSnack(initial, 54, 0.05);
+  assert.equal(result.eatenBy, 'safety');
+  const safety = result.agents.find((a) => a.id === 'safety')!;
+  assert.ok(safety.reactTimer > 0);
 });

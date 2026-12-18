@@ -17,12 +17,16 @@ import {
   FileText,
   Loader2,
   X,
-  Wrench
+  Wrench,
+  Copy,
+  Check
 } from 'lucide-react';
 import { DashboardSummary, Ticket } from '../types/index.js';
 import { apiRequest } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.js';
+import { useTheme } from '../context/ThemeContext.js';
 import { formatVendorName, formatDate, formatDateTime } from '../utils/format.js';
+import { notifySaveSuccess, playUiSound } from '../utils/soundEffects.js';
 import { DailyReportsChart } from '../components/dashboard/DailyReportsChart.js';
 import { ReportsByVendorPanel, SelectedVendorInfo } from '../components/dashboard/ReportsByVendorPanel.js';
 import { StatusBadge } from '../components/common/Badge.js';
@@ -53,6 +57,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onSelectTicket
 }) => {
   const { user } = useAuth();
+  const { isProfessional } = useTheme();
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<string>('all');
@@ -60,6 +65,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [endDate, setEndDate] = useState<string>('');
   const [selectedVendorForChart, setSelectedVendorForChart] = useState<string>('all');
   const [selectedVendorForUnits, setSelectedVendorForUnits] = useState<string>('all');
+  const [copiedUnitName, setCopiedUnitName] = useState<string | null>(null);
+
+  const handleQuickCopyUnit = (e: React.MouseEvent, unitName: string) => {
+    e.stopPropagation();
+    playUiSound('copy');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(unitName).catch(() => {});
+    }
+    setCopiedUnitName(unitName);
+    notifySaveSuccess(`Nama unit "${unitName}" disalin!`, 'edit');
+    window.setTimeout(() => {
+      setCopiedUnitName((prev) => (prev === unitName ? null : prev));
+    }, 1400);
+  };
 
   // Top 10 Unit Click Popup Modal
   const [selectedUnitForModal, setSelectedUnitForModal] = useState<any | null>(null);
@@ -610,108 +629,203 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Unified Top Filter Toolbar — ZZZ Chamfered Tactical Deck */}
-      <div className="relative">
-        <div
-          aria-hidden="true"
-          className="zzz-chamfer-panel pointer-events-none absolute inset-0 translate-x-[4px] translate-y-[4px] bg-black/85"
-        />
-        <div className="relative z-10 zzz-chamfer-panel p-[2px] bg-[#1C1C22] dark:bg-[#2F2F3D]">
-          <div className="zzz-chamfer-panel-inner relative bg-white dark:bg-[#16161B] p-3.5 sm:p-4 space-y-3 overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 right-0 w-36 h-full zzz-halftone-corner opacity-40"
-            />
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <ZzzHazardBar tone="volt" className="hidden sm:inline-block w-8 h-2.5 mr-1" />
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-[#52525E] dark:text-[#9A9AA8] tracking-wide mr-1 uppercase">
-                  <Calendar className="w-3.5 h-3.5 text-[#FF5A1F] dark:text-[#D8FF00]" />
-                  <span>Period:</span>
-                </span>
-                {[
-                  { id: 'all', label: 'All Time' },
-                  { id: 'today', label: 'Today' },
-                  { id: 'week', label: '7 Days' },
-                  { id: 'this_month', label: 'This Month' },
-                  { id: 'custom', label: 'Custom' },
-                ].map((tab) => (
-                  <motion.button
-                    key={tab.id}
-                    type="button"
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => setPeriod(tab.id)}
-                    className={`relative h-8 px-3 text-xs font-display font-extrabold zzz-chamfer-sm transition-colors cursor-pointer ${
-                      period === tab.id
-                        ? 'text-[#0E0E11] zzz-ink-on-volt'
-                        : 'bg-[#EAEAE2] dark:bg-[#1E1E28] text-[#0E0E11] dark:text-[#D4D4DC] hover:bg-[#D8FF00]/20 hover:text-[#0E0E11] dark:hover:text-[#D8FF00]'
-                    }`}
-                  >
-                    {period === tab.id && (
-                      <motion.span
-                        layoutId="vt-cc-period-pill"
-                        transition={SPRING_SNAPPY}
-                        className="absolute inset-0 zzz-arcade-btn bg-[#D8FF00] pointer-events-none"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </motion.button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 zzz-drop-shadow-sm">
-                {user?.role !== 'Vendor' && (
-                  <button
-                    type="button"
-                    onClick={onNavigateToCreate}
-                    className="zzz-arcade-btn zzz-ink-on-volt inline-flex items-center gap-1.5 h-9 px-4 text-xs font-display font-black uppercase tracking-wide text-[#0E0E11] bg-[#D8FF00] hover:bg-[#E5FF4D] whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <PlusCircle className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>Create Report</span>
-                  </button>
-                )}
-              </div>
+      {/* Unified Top Filter Toolbar — Dual-Skin */}
+      {isProfessional ? (
+        <div className="rounded-xl bg-white dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-[#1E293B] shadow-sm p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] mr-1">
+                <Calendar className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#14B8A6]" />
+                <span>Period:</span>
+              </span>
+              {[
+                { id: 'all', label: 'All Time' },
+                { id: 'today', label: 'Today' },
+                { id: 'week', label: '7 Days' },
+                { id: 'this_month', label: 'This Month' },
+                { id: 'custom', label: 'Custom' },
+              ].map((tab) => (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setPeriod(tab.id)}
+                  className={`relative h-8 px-3 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                    period === tab.id
+                      ? 'text-white dark:text-[#042F2E]'
+                      : 'bg-[#F1F5F9] dark:bg-[#1E293B] text-[#334155] dark:text-[#CBD5E1] hover:bg-[#E2E8F0] dark:hover:bg-[#334155]'
+                  }`}
+                >
+                  {period === tab.id && (
+                    <motion.span
+                      layoutId="vt-cc-period-pill"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-lg bg-[#0F766E] dark:bg-[#14B8A6] shadow-xs pointer-events-none"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </motion.button>
+              ))}
             </div>
 
-            <AnimatePresence>
-              {period === 'custom' && (
-                <motion.form
-                  key="vt-cc-custom-date-form"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={SPRING_SNAPPY}
-                  onSubmit={handleApplyCustomDate}
-                  className="relative z-10 flex flex-wrap items-center gap-2 pt-2.5 border-t border-[#D4D4CC] dark:border-[#2A2A35] overflow-hidden"
+            <div className="flex flex-wrap items-center gap-2">
+              {user?.role !== 'Vendor' && (
+                <button
+                  type="button"
+                  onClick={onNavigateToCreate}
+                  className="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold rounded-lg text-white dark:text-[#042F2E] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#14B8A6] dark:hover:bg-[#2DD4BF] shadow-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <span className="text-xs font-mono font-semibold text-[#52525E] dark:text-[#9A9AA8]">Range:</span>
-                  <input
-                    type="date"
-                    required
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="h-8 text-xs px-2.5 border-2 border-[#D4D4CC] dark:border-[#2D2D38] zzz-chamfer-sm focus:outline-none focus:border-[#D8FF00] font-mono bg-white dark:bg-[#0E0E11] text-[#0E0E11] dark:text-[#F4F4F6]"
-                  />
-                  <span className="text-xs text-[#52525E] dark:text-[#9A9AA8]">to</span>
-                  <input
-                    type="date"
-                    required
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="h-8 text-xs px-2.5 border-2 border-[#D4D4CC] dark:border-[#2D2D38] zzz-chamfer-sm focus:outline-none focus:border-[#D8FF00] font-mono bg-white dark:bg-[#0E0E11] text-[#0E0E11] dark:text-[#F4F4F6]"
-                  />
-                  <button
-                    type="submit"
-                    className="zzz-arcade-btn text-[#0E0E11] zzz-ink-on-volt h-8 px-3.5 text-xs font-display font-black uppercase bg-[#D8FF00] hover:bg-[#E5FF4D] cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </motion.form>
+                  <PlusCircle className="w-3.5 h-3.5 stroke-[2.25]" />
+                  <span>Create Report</span>
+                </button>
               )}
-            </AnimatePresence>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {period === 'custom' && (
+              <motion.form
+                key="vt-cc-custom-date-form"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={SPRING_SNAPPY}
+                onSubmit={handleApplyCustomDate}
+                className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] overflow-hidden"
+              >
+                <span className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">Range:</span>
+                <input
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="h-8 text-xs px-2.5 border border-[#CBD5E1] dark:border-[#334155] rounded-lg focus:outline-none focus:border-[#0F766E] dark:focus:border-[#14B8A6] font-mono bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]"
+                />
+                <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">to</span>
+                <input
+                  type="date"
+                  required
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="h-8 text-xs px-2.5 border border-[#CBD5E1] dark:border-[#334155] rounded-lg focus:outline-none focus:border-[#0F766E] dark:focus:border-[#14B8A6] font-mono bg-white dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC]"
+                />
+                <button
+                  type="submit"
+                  className="h-8 px-3.5 text-xs font-semibold rounded-lg text-white dark:text-[#042F2E] bg-[#0F766E] hover:bg-[#0D9488] dark:bg-[#14B8A6] dark:hover:bg-[#2DD4BF] transition-colors cursor-pointer"
+                >
+                  Apply
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </div>
+      ) : (
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="zzz-chamfer-panel pointer-events-none absolute inset-0 translate-x-[4px] translate-y-[4px] bg-black/85"
+          />
+          <div className="relative z-10 zzz-chamfer-panel p-[2px] bg-[#1C1C22] dark:bg-[#2F2F3D]">
+            <div className="zzz-chamfer-panel-inner relative bg-white dark:bg-[#16161B] p-3.5 sm:p-4 space-y-3 overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 right-0 w-36 h-full zzz-halftone-corner opacity-40"
+              />
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <ZzzHazardBar tone="volt" className="hidden sm:inline-block w-8 h-2.5 mr-1" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-[#52525E] dark:text-[#9A9AA8] tracking-wide mr-1 uppercase">
+                    <Calendar className="w-3.5 h-3.5 text-[#FF5A1F] dark:text-[#D8FF00]" />
+                    <span>Period:</span>
+                  </span>
+                  {[
+                    { id: 'all', label: 'All Time' },
+                    { id: 'today', label: 'Today' },
+                    { id: 'week', label: '7 Days' },
+                    { id: 'this_month', label: 'This Month' },
+                    { id: 'custom', label: 'Custom' },
+                  ].map((tab) => (
+                    <motion.button
+                      key={tab.id}
+                      type="button"
+                      data-zzz-custom-sound="true"
+                      whileTap={{ scale: 0.96 }}
+                      onClick={() => {
+                        if (period !== tab.id) playUiSound('tab');
+                        setPeriod(tab.id);
+                      }}
+                      className={`relative h-8 px-3 text-xs font-display font-extrabold zzz-chamfer-sm transition-colors cursor-pointer ${
+                        period === tab.id
+                          ? 'text-[#0E0E11] zzz-ink-on-volt'
+                          : 'bg-[#EAEAE2] dark:bg-[#1E1E28] text-[#0E0E11] dark:text-[#D4D4DC] hover:bg-[#D8FF00]/20 hover:text-[#0E0E11] dark:hover:text-[#D8FF00]'
+                      }`}
+                    >
+                      {period === tab.id && (
+                        <motion.span
+                          layoutId="vt-cc-period-pill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 zzz-arcade-btn bg-[#D8FF00] pointer-events-none"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </motion.button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 zzz-drop-shadow-sm">
+                  {user?.role !== 'Vendor' && (
+                    <button
+                      type="button"
+                      onClick={onNavigateToCreate}
+                      className="zzz-arcade-btn zzz-ink-on-volt inline-flex items-center gap-1.5 h-9 px-4 text-xs font-display font-black uppercase tracking-wide text-[#0E0E11] bg-[#D8FF00] hover:bg-[#E5FF4D] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>Create Report</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <AnimatePresence>
+                {period === 'custom' && (
+                  <motion.form
+                    key="vt-cc-custom-date-form"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={SPRING_SNAPPY}
+                    onSubmit={handleApplyCustomDate}
+                    className="relative z-10 flex flex-wrap items-center gap-2 pt-2.5 border-t border-[#D4D4CC] dark:border-[#2A2A35] overflow-hidden"
+                  >
+                    <span className="text-xs font-mono font-semibold text-[#52525E] dark:text-[#9A9AA8]">Range:</span>
+                    <input
+                      type="date"
+                      required
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="h-8 text-xs px-2.5 border-2 border-[#D4D4CC] dark:border-[#2D2D38] zzz-chamfer-sm focus:outline-none focus:border-[#D8FF00] font-mono bg-white dark:bg-[#0E0E11] text-[#0E0E11] dark:text-[#F4F4F6]"
+                    />
+                    <span className="text-xs text-[#52525E] dark:text-[#9A9AA8]">to</span>
+                    <input
+                      type="date"
+                      required
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="h-8 text-xs px-2.5 border-2 border-[#D4D4CC] dark:border-[#2D2D38] zzz-chamfer-sm focus:outline-none focus:border-[#D8FF00] font-mono bg-white dark:bg-[#0E0E11] text-[#0E0E11] dark:text-[#F4F4F6]"
+                    />
+                    <button
+                      type="submit"
+                      className="zzz-arcade-btn text-[#0E0E11] zzz-ink-on-volt h-8 px-3.5 text-xs font-display font-black uppercase bg-[#D8FF00] hover:bg-[#E5FF4D] cursor-pointer"
+                    >
+                      Apply
+                    </button>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Banner if database is newly connected and has 0 tickets */}
       {data && data.overall && data.overall.total_problem === 0 && (
@@ -780,19 +894,43 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           innerClassName="p-4 sm:p-5"
         >
           <div className="flex items-center justify-between">
-            <div className="zzz-volt-on-ink zzz-chamfer-sm w-8 h-8 bg-[#0E0E11] flex items-center justify-center text-[#D8FF00] transition-transform duration-150 group-hover:rotate-12 group-hover:scale-105">
+            <div
+              className={
+                isProfessional
+                  ? 'w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center text-white transition-transform duration-150 group-hover:scale-105'
+                  : 'zzz-volt-on-ink zzz-chamfer-sm w-8 h-8 bg-[#0E0E11] flex items-center justify-center text-[#D8FF00] transition-transform duration-150 group-hover:rotate-12 group-hover:scale-105'
+              }
+            >
               <PlusCircle className="w-4 h-4 stroke-[2.4]" />
             </div>
             <div className="flex items-center gap-1.5">
-              <ZzzSticker label="NEW" tone="dark" tilt="right" className="!border-[#0E0E11] !shadow-none" />
-              <ArrowUpRight className="w-4 h-4 text-[#0E0E11] stroke-[2.5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
+              {isProfessional ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white border border-white/20">
+                  New
+                </span>
+              ) : (
+                <ZzzSticker label="NEW" tone="dark" tilt="right" className="!border-[#0E0E11] !shadow-none" />
+              )}
+              <ArrowUpRight
+                className={`w-4 h-4 stroke-[2.5] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150 ${
+                  isProfessional ? 'text-white' : 'text-[#0E0E11]'
+                }`}
+              />
             </div>
           </div>
           <div>
-            <div className="font-display text-[19px] sm:text-[21px] font-black text-[#0E0E11] tracking-tight leading-tight">
+            <div
+              className={`font-display text-[19px] sm:text-[21px] tracking-tight leading-tight ${
+                isProfessional ? 'font-bold text-white' : 'font-black text-[#0E0E11]'
+              }`}
+            >
               Create Report
             </div>
-            <div className="text-[12px] font-mono font-bold text-[#0E0E11]/75 mt-0.5">
+            <div
+              className={`text-[12px] mt-0.5 ${
+                isProfessional ? 'font-medium text-white/80' : 'font-mono font-bold text-[#0E0E11]/75'
+              }`}
+            >
               Vendor Call Center Ticket
             </div>
           </div>
@@ -818,24 +956,48 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           innerClassName="p-4 sm:p-5"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-mono font-bold text-[#52525E] dark:text-[#9A9AA8] tracking-wide uppercase">
+            <span
+              className={
+                isProfessional
+                  ? 'text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]'
+                  : 'text-[12px] font-mono font-bold text-[#52525E] dark:text-[#9A9AA8] tracking-wide uppercase'
+              }
+            >
               Total Reports
             </span>
-            <div className="w-8 h-8 zzz-chamfer-sm bg-[#F2F2ED] dark:bg-[#1E1E26] border border-[#D4D4CC] dark:border-[#2D2D38] flex items-center justify-center text-[#0E0E11] dark:text-[#D8FF00] group-hover:bg-[#D8FF00] group-hover:text-[#0E0E11] transition-colors">
+            <div
+              className={
+                isProfessional
+                  ? 'w-9 h-9 rounded-lg bg-[#F0FDFA] dark:bg-[#14B8A6]/15 border border-[#CCFBF1] dark:border-[#14B8A6]/30 flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF] group-hover:bg-[#0F766E] group-hover:text-white transition-colors'
+                  : 'w-8 h-8 zzz-chamfer-sm bg-[#F2F2ED] dark:bg-[#1E1E26] border border-[#D4D4CC] dark:border-[#2D2D38] flex items-center justify-center text-[#0E0E11] dark:text-[#D8FF00] group-hover:bg-[#D8FF00] group-hover:text-[#0E0E11] transition-colors'
+              }
+            >
               <Layers className="w-4 h-4 stroke-[2.2]" />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <div className="text-[30px] font-display font-black text-[#0E0E11] dark:text-[#F4F4F6] font-mono tabular-nums leading-none">
+            <div
+              className={`text-[30px] font-display tabular-nums leading-none ${
+                isProfessional
+                  ? 'font-extrabold text-[#0F172A] dark:text-[#F8FAFC]'
+                  : 'font-black text-[#0E0E11] dark:text-[#F4F4F6] font-mono'
+              }`}
+            >
               {loading ? '-' : <AnimatedNumber value={data?.overall.total_problem ?? 0} />}
             </div>
-            <span className="text-[11px] font-mono text-[#52525E] dark:text-[#8E8E9E] group-hover:text-[#0E0E11] dark:group-hover:text-[#D8FF00] transition-colors">
+            <span
+              className={
+                isProfessional
+                  ? 'text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors'
+                  : 'text-[11px] font-mono text-[#52525E] dark:text-[#8E8E9E] group-hover:text-[#0E0E11] dark:group-hover:text-[#D8FF00] transition-colors'
+              }
+            >
               All recorded
             </span>
           </div>
         </ZzzTacticalCard>
 
-        {/* Card 3: Active Reports (Safety Orange Tactical Focus) */}
+        {/* Card 3: Active Reports */}
         <ZzzTacticalCard
           variant="orange"
           layered
@@ -855,24 +1017,48 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           innerClassName="p-4 sm:p-5"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-mono font-bold text-[#FF5A1F] tracking-wide uppercase">
+            <span
+              className={
+                isProfessional
+                  ? 'text-xs font-semibold text-[#B45309] dark:text-[#FBBF24]'
+                  : 'text-[12px] font-mono font-bold text-[#FF5A1F] tracking-wide uppercase'
+              }
+            >
               Active Reports
             </span>
-            <div className="w-8 h-8 zzz-chamfer-sm bg-[#FF5A1F]/15 border border-[#FF5A1F]/45 flex items-center justify-center text-[#FF5A1F] group-hover:bg-[#FF5A1F] group-hover:text-[#0E0E11] transition-colors">
+            <div
+              className={
+                isProfessional
+                  ? 'w-9 h-9 rounded-lg bg-[#FFFBEB] dark:bg-[#F59E0B]/15 border border-[#FDE68A] dark:border-[#F59E0B]/30 flex items-center justify-center text-[#D97706] dark:text-[#FBBF24] group-hover:bg-[#D97706] group-hover:text-white transition-colors'
+                  : 'w-8 h-8 zzz-chamfer-sm bg-[#FF5A1F]/15 border border-[#FF5A1F]/45 flex items-center justify-center text-[#FF5A1F] group-hover:bg-[#FF5A1F] group-hover:text-[#0E0E11] transition-colors'
+              }
+            >
               <AlertCircle className="w-4 h-4 stroke-[2.2]" />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <div className="text-[30px] font-display font-black text-[#FF5A1F] font-mono tabular-nums leading-none">
+            <div
+              className={`text-[30px] font-display tabular-nums leading-none ${
+                isProfessional
+                  ? 'font-extrabold text-[#D97706] dark:text-[#FBBF24]'
+                  : 'font-black text-[#FF5A1F] font-mono'
+              }`}
+            >
               {loading ? '-' : <AnimatedNumber value={data?.overall.total_open ?? 0} />}
             </div>
-            <span className="text-[11px] font-mono text-[#FF5A1F]/90 font-semibold">
+            <span
+              className={
+                isProfessional
+                  ? 'text-[11px] font-semibold text-[#B45309] dark:text-[#FCD34D]'
+                  : 'text-[11px] font-mono text-[#FF5A1F]/90 font-semibold'
+              }
+            >
               Currently OPEN
             </span>
           </div>
         </ZzzTacticalCard>
 
-        {/* Card 4: Completed Reports (Nominal Mint) */}
+        {/* Card 4: Completed Reports */}
         <ZzzTacticalCard
           variant="mint"
           layered
@@ -892,18 +1078,42 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           innerClassName="p-4 sm:p-5"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-mono font-bold text-[#16A34A] dark:text-[#4ADE80] tracking-wide uppercase">
+            <span
+              className={
+                isProfessional
+                  ? 'text-xs font-semibold text-[#047857] dark:text-[#34D399]'
+                  : 'text-[12px] font-mono font-bold text-[#16A34A] dark:text-[#4ADE80] tracking-wide uppercase'
+              }
+            >
               Completed Reports
             </span>
-            <div className="w-8 h-8 zzz-chamfer-sm bg-[#22C55E]/15 border border-[#22C55E]/45 flex items-center justify-center text-[#16A34A] dark:text-[#4ADE80] group-hover:bg-[#22C55E] group-hover:text-[#0E0E11] transition-colors">
+            <div
+              className={
+                isProfessional
+                  ? 'w-9 h-9 rounded-lg bg-[#ECFDF5] dark:bg-[#10B981]/15 border border-[#A7F3D0] dark:border-[#10B981]/30 flex items-center justify-center text-[#059669] dark:text-[#34D399] group-hover:bg-[#059669] group-hover:text-white transition-colors'
+                  : 'w-8 h-8 zzz-chamfer-sm bg-[#22C55E]/15 border border-[#22C55E]/45 flex items-center justify-center text-[#16A34A] dark:text-[#4ADE80] group-hover:bg-[#22C55E] group-hover:text-[#0E0E11] transition-colors'
+              }
+            >
               <CheckCircle2 className="w-4 h-4 stroke-[2.2]" />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <div className="text-[30px] font-display font-black text-[#16A34A] dark:text-[#4ADE80] font-mono tabular-nums leading-none">
+            <div
+              className={`text-[30px] font-display tabular-nums leading-none ${
+                isProfessional
+                  ? 'font-extrabold text-[#059669] dark:text-[#34D399]'
+                  : 'font-black text-[#16A34A] dark:text-[#4ADE80] font-mono'
+              }`}
+            >
               {loading ? '-' : <AnimatedNumber value={data?.overall.total_close ?? 0} />}
             </div>
-            <span className="text-[11px] font-mono text-[#16A34A] dark:text-[#4ADE80]/90 font-semibold">
+            <span
+              className={
+                isProfessional
+                  ? 'text-[11px] font-semibold text-[#047857] dark:text-[#6EE7B7]'
+                  : 'text-[11px] font-mono text-[#16A34A] dark:text-[#4ADE80]/90 font-semibold'
+              }
+            >
               Currently CLOSED
             </span>
           </div>
@@ -942,7 +1152,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   id="daily-vendor-select"
                   value={selectedVendorForChart}
                   onChange={(e) => setSelectedVendorForChart(e.target.value)}
-                  className="appearance-none pl-3 pr-8 py-1.5 text-xs font-mono font-bold text-[#0E0E11] dark:text-[#D8FF00] bg-[#F2F2ED] dark:bg-[#0E0E11] border-2 border-[#D4D4CC] dark:border-[#2D2D38] hover:border-[#D8FF00] focus:border-[#D8FF00] zzz-chamfer-sm outline-none cursor-pointer transition-colors max-w-[240px] sm:max-w-[280px] truncate"
+                  className={
+                    isProfessional
+                      ? 'appearance-none pl-3 pr-8 py-1.5 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#CBD5E1] dark:border-[#334155] hover:border-[#0F766E] dark:hover:border-[#14B8A6] focus:border-[#0F766E] dark:focus:border-[#14B8A6] rounded-lg outline-none cursor-pointer transition-colors max-w-[240px] sm:max-w-[280px] truncate'
+                      : 'appearance-none pl-3 pr-8 py-1.5 text-xs font-mono font-bold text-[#0E0E11] dark:text-[#D8FF00] bg-[#F2F2ED] dark:bg-[#0E0E11] border-2 border-[#D4D4CC] dark:border-[#2D2D38] hover:border-[#D8FF00] focus:border-[#D8FF00] zzz-chamfer-sm outline-none cursor-pointer transition-colors max-w-[240px] sm:max-w-[280px] truncate'
+                  }
                   title="Filter Daily Trend per vendor"
                 >
                   <option value="all">All Vendor</option>
@@ -952,7 +1166,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#0E0E11] dark:text-[#D8FF00]">
+                <div
+                  className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${
+                    isProfessional ? 'text-[#64748B] dark:text-[#94A3B8]' : 'text-[#0E0E11] dark:text-[#D8FF00]'
+                  }`}
+                >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
@@ -1017,7 +1235,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </h3>
               <p className="text-[12px] text-[#52525E] dark:text-[#9A9AA8]">Duration of unclosed issues</p>
             </div>
-            <Clock className="w-4 h-4 text-[#FF5A1F]" />
+            <Clock className={`w-4 h-4 ${isProfessional ? 'text-[#D97706] dark:text-[#FBBF24]' : 'text-[#FF5A1F]'}`} />
           </div>
 
           {(() => {
@@ -1103,7 +1321,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </h3>
               <p className="text-[12px] text-[#52525E] dark:text-[#9A9AA8]">Building zone distribution</p>
             </div>
-            <MapPin className="w-4 h-4 text-[#FF5A1F] dark:text-[#D8FF00]" />
+            <MapPin
+              className={`w-4 h-4 ${
+                isProfessional ? 'text-[#0F766E] dark:text-[#14B8A6]' : 'text-[#FF5A1F] dark:text-[#D8FF00]'
+              }`}
+            />
           </div>
 
           <div className="space-y-2.5 pt-1">
@@ -1119,12 +1341,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     : item.area === 'South Wing'
                     ? ('cyan' as const)
                     : ('orange' as const);
-                const areaDotColor =
-                  item.area === 'North Wing'
-                    ? 'bg-[#D8FF00]'
+                const areaDotColor = isProfessional
+                  ? item.area === 'North Wing'
+                    ? 'bg-[#0F766E] dark:bg-[#14B8A6]'
                     : item.area === 'South Wing'
-                    ? 'bg-[#38BDF8]'
-                    : 'bg-[#FF5A1F]';
+                    ? 'bg-[#0284C7] dark:bg-[#38BDF8]'
+                    : 'bg-[#D97706] dark:bg-[#F59E0B]'
+                  : item.area === 'North Wing'
+                  ? 'bg-[#D8FF00]'
+                  : item.area === 'South Wing'
+                  ? 'bg-[#38BDF8]'
+                  : 'bg-[#FF5A1F]';
                 return (
                   <div
                     key={item.area}
@@ -1305,7 +1532,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </span>
                   </td>
                   <td className="py-3 px-3.5 font-bold font-mono text-[#0E0E11] dark:text-[#F4F4F6] group-hover:text-[#0E0E11] dark:group-hover:text-[#D8FF00] transition-colors">
-                    {u.unit_name}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate">{u.unit_name}</span>
+                      <div className="inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                        <button
+                          type="button"
+                          data-zzz-custom-sound="true"
+                          onClick={(e) => handleQuickCopyUnit(e, u.unit_name)}
+                          className="zzz-chamfer-sm inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#EAEAE2] dark:bg-[#232330] text-[#0E0E11] dark:text-[#F4F4F6] hover:bg-[#D8FF00] hover:text-[#0E0E11] border border-[#1C1C22]/25 dark:border-[#3A3A4A] cursor-pointer"
+                          title={`Copy ${u.unit_name}`}
+                        >
+                          {copiedUnitName === u.unit_name ? (
+                            <Check className="w-3 h-3 text-[#16A34A] dark:text-[#4ADE80]" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                          <span>{copiedUnitName === u.unit_name ? 'Copied' : 'Copy'}</span>
+                        </button>
+                        <span className="zzz-chamfer-sm inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-display font-black uppercase bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt border border-[#0E0E11]">
+                          Detail ↗
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-3 px-3.5 text-[#3F3F4A] dark:text-[#D4D4DC] font-semibold">
                     {formatVendorName(u.vendor_name)}

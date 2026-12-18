@@ -2,8 +2,98 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
-    /* Light Neo-Brutalist Fallback Mode (Warm Concrete + High-Contrast Ink + Volt/Orange) */
+  /* ==========================================================================
+     Native Default: Corporate Professional Light (White · Navy · Teal)
+     ========================================================================== */
+  :root,
+  html.skin-professional {
+    --zzz-bg: #F8FAFC;
+    --zzz-surface: #FFFFFF;
+    --zzz-surface-alt: #F1F5F9;
+    --zzz-border: #CBD5E1;
+    --zzz-border-subtle: #E2E8F0;
+    --zzz-ink: #0F172A;
+    --zzz-muted: #64748B;
+    --zzz-volt: #0F766E;
+    --zzz-volt-ink: #FFFFFF;
+    --zzz-orange: #D97706;
+    --zzz-cyan: #0284C7;
+    --zzz-mint: #059669;
+    --zzz-crimson: #E11D48;
+
+    --vt-deep-navy: #0F172A;
+    --vt-body-navy: #1E293B;
+    --vt-secondary-navy: #334155;
+    --vt-supporting-navy: #64748B;
+    --vt-soft-border: #E2E8F0;
+    --vt-ice-blue: #F8FAFC;
+    --vt-pure-white: #FFFFFF;
+    --vt-action-blue: #0F766E;
+    --vt-azure-blue: #0D9488;
+    --vt-azure-tint: #F0FDFA;
+    --vt-sky-blue: #0284C7;
+    --vt-muted-slate: #64748B;
+
+    --vt-status-open: #D97706;
+    --vt-status-pending: #B45309;
+    --vt-status-closed: #059669;
+    --vt-status-approved: #0F766E;
+    --vt-status-rejected: #BE123C;
+    --vt-status-not-yet-pm: #64748B;
+
+    --primary-blue: #0F766E;
+    --active-accent: #0D9488;
+    --main-bg: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --primary-text: #0F172A;
+    --secondary-text: #64748B;
+    --border-color: #E2E8F0;
+    --status-open: #D97706;
+    --status-close: #059669;
+  }
+
+  /* Corporate Professional Dark (Midnight Navy · Deep Slate · Bright Teal) */
+  html.skin-professional.dark {
+    --zzz-bg: #0B1120;
+    --zzz-surface: #0F172A;
+    --zzz-surface-alt: #1E293B;
+    --zzz-border: #334155;
+    --zzz-border-subtle: #1E293B;
+    --zzz-ink: #F8FAFC;
+    --zzz-muted: #94A3B8;
+    --zzz-volt: #14B8A6;
+    --zzz-volt-ink: #042F2E;
+    --zzz-orange: #F59E0B;
+    --zzz-cyan: #38BDF8;
+    --zzz-mint: #10B981;
+    --zzz-crimson: #F43F5E;
+
+    --vt-deep-navy: #F8FAFC;
+    --vt-body-navy: #E2E8F0;
+    --vt-secondary-navy: #CBD5E1;
+    --vt-supporting-navy: #94A3B8;
+    --vt-soft-border: #1E293B;
+    --vt-ice-blue: #0B1120;
+    --vt-pure-white: #0F172A;
+    --vt-action-blue: #14B8A6;
+    --vt-azure-blue: #2DD4BF;
+    --vt-azure-tint: #042F2E;
+    --vt-sky-blue: #38BDF8;
+    --vt-muted-slate: #94A3B8;
+
+    --primary-blue: #14B8A6;
+    --active-accent: #2DD4BF;
+    --main-bg: #0B1120;
+    --card-bg: #0F172A;
+    --primary-text: #F8FAFC;
+    --secondary-text: #94A3B8;
+    --border-color: #1E293B;
+    --status-open: #F59E0B;
+    --status-close: #10B981;
+  }
+
+  /* ZZZ Light Neo-Brutalist Mode (Warm Concrete + High-Contrast Ink + Volt/Orange) */
+  html.skin-zzz {
     --zzz-bg: #F2F2ED;
     --zzz-surface: #FFFFFF;
     --zzz-surface-alt: #EAEAE2;
@@ -49,8 +139,8 @@
     --status-close: #15803D;
   }
 
-  /* ZZZ Signature Dark (Primary Default Theme) */
-  html.dark, .dark {
+  /* ZZZ Signature Dark Mode */
+  html.skin-zzz.dark {
     --zzz-bg: #0E0E11;
     --zzz-surface: #16161B;
     --zzz-surface-alt: #1E1E26;
@@ -103,12 +193,38 @@
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  h1, h2, h3, .font-display {
+  html.skin-zzz h1,
+  html.skin-zzz h2,
+  html.skin-zzz h3,
+  html.skin-zzz .font-display {
     font-family: 'Archivo', 'Plus Jakarta Sans', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
-  html.dark body {
+  html.skin-professional h1,
+  html.skin-professional h2,
+  html.skin-professional h3,
+  html.skin-professional .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.008em;
+  }
+
+  html.skin-professional body {
+    color: #0F172A;
+    background-color: #F8FAFC;
+  }
+
+  html.skin-professional.dark body {
+    color: #F8FAFC;
+    background-color: #0B1120;
+  }
+
+  html.skin-zzz body {
+    color: #0E0E11;
+    background-color: #F2F2ED;
+  }
+
+  html.skin-zzz.dark body {
     color: #F4F4F6;
     background-color: #0E0E11;
   }
@@ -122,11 +238,21 @@
   }
 
   ::selection {
+    background-color: #CCFBF1;
+    color: #0F172A;
+  }
+
+  html.skin-professional.dark ::selection {
+    background-color: #0F766E;
+    color: #F8FAFC;
+  }
+
+  html.skin-zzz ::selection {
     background-color: #D8FF00;
     color: #0E0E11;
   }
 
-  /* Crisp ZZZ Scrollbar */
+  /* Crisp Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -135,32 +261,49 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(154, 154, 168, 0.35);
+    background: rgba(148, 163, 184, 0.38);
     border-radius: 3px;
   }
-  ::-webkit-scrollbar-thumb:hover {
+  html.skin-professional ::-webkit-scrollbar-thumb:hover {
+    background: #0F766E;
+  }
+  html.skin-professional.dark ::-webkit-scrollbar-thumb:hover {
+    background: #14B8A6;
+  }
+  html.skin-zzz ::-webkit-scrollbar-thumb:hover {
     background: #D8FF00;
   }
 }
 
 /* ==========================================================================
-   ZZZ Signature Dark — Balanced Neo-Brutalist Visual Primitives
+   Canvas & Shared Skin Primitives
    ========================================================================== */
 
-/* Architectural urban dot-grid backdrop */
-.zzz-dot-canvas {
+/* Professional Clean Canvas (zero dot grid) */
+html.skin-professional .zzz-dot-canvas {
+  background-color: #F8FAFC;
+  background-image: none;
+}
+
+html.skin-professional.dark .zzz-dot-canvas {
+  background-color: #0B1120;
+  background-image: none;
+}
+
+/* Architectural urban dot-grid backdrop (ZZZ Skin only) */
+html.skin-zzz .zzz-dot-canvas {
   background-color: #F2F2ED;
   background-image: radial-gradient(rgba(14, 14, 17, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-html.dark .zzz-dot-canvas {
+html.skin-zzz.dark .zzz-dot-canvas {
   background-color: #0E0E11;
   background-image: radial-gradient(rgba(216, 255, 0, 0.09) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
-/* Measured ZZZ diagonal caution/hazard stripe accent (thin 4px-6px bands) */
+/* Measured ZZZ diagonal caution/hazard stripe accent */
 .zzz-hazard-stripe {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -261,7 +404,7 @@ html.dark .zzz-dot-canvas {
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-/* Subtle CRT Retro Monitor Scanlines (keeps dark canvases & numbers clean) */
+/* Subtle CRT Retro Monitor Scanlines */
 .zzz-crt-scanlines {
   background-image: repeating-linear-gradient(
     0deg,
@@ -283,7 +426,7 @@ html.dark .zzz-dot-canvas {
   );
 }
 
-/* Chunky Chamfered Arcade / Cassette Button */
+/* Chunky Chamfered Arcade / Cassette Button (ZZZ) */
 .zzz-arcade-btn {
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -342,7 +485,163 @@ html.dark .zzz-dot-canvas {
   box-shadow: 1px 1px 0px #000000;
 }
 
-/* Unified table row hover across all operational modules — crisp inset Volt Lime accent */
+/* ==========================================================================
+   Corporate Professional Overrides for Shared & Secondary Page Primitives
+   Ensures all 25+ operational views render crisp White/Navy/Teal without ZZZ artifacts
+   ========================================================================== */
+html.skin-professional .zzz-chamfer,
+html.skin-professional .zzz-chamfer-sm {
+  clip-path: none !important;
+  border-radius: 0.5rem !important;
+}
+
+html.skin-professional .zzz-chamfer-panel,
+html.skin-professional .zzz-chamfer-panel-inner,
+html.skin-professional .zzz-chamfer-card,
+html.skin-professional .zzz-chamfer-card-inner {
+  clip-path: none !important;
+  border-radius: 0.75rem !important;
+}
+
+html.skin-professional .zzz-drop-shadow,
+html.skin-professional .zzz-drop-shadow-sm,
+html.skin-professional .zzz-drop-shadow-volt {
+  filter: none !important;
+}
+
+html.skin-professional .zzz-shadow,
+html.skin-professional .zzz-shadow-sm,
+html.skin-professional .zzz-shadow-volt,
+html.skin-professional .zzz-shadow-orange {
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.skin-professional.dark .zzz-shadow,
+html.skin-professional.dark .zzz-shadow-sm,
+html.skin-professional.dark .zzz-shadow-volt,
+html.skin-professional.dark .zzz-shadow-orange {
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.skin-professional .zzz-arcade-btn {
+  clip-path: none !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.skin-professional .zzz-arcade-btn:hover {
+  transform: translateY(-1px);
+}
+
+html.skin-professional .zzz-arcade-btn:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+html.skin-professional .zzz-tactical-press:hover {
+  transform: translateY(-2px);
+}
+
+html.skin-professional .zzz-tactical-press:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+html.skin-professional .zzz-press:hover {
+  transform: translateY(-1px);
+}
+
+html.skin-professional .zzz-press:active {
+  transform: translateY(0px) scale(0.98);
+  box-shadow: none !important;
+}
+
+/* Strip ZZZ decorative textures in Professional skin */
+html.skin-professional .zzz-halftone-corner,
+html.skin-professional .zzz-halftone-corner-dark,
+html.skin-professional .zzz-crt-scanlines,
+html.skin-professional .zzz-hazard-stripe,
+html.skin-professional .zzz-hazard-stripe-orange,
+html.skin-professional .zzz-diagonal-accent-volt,
+html.skin-professional .zzz-diagonal-accent-orange,
+html.skin-professional .zzz-diagonal-accent-mint,
+html.skin-professional .zzz-diagonal-accent-ink {
+  display: none !important;
+}
+
+/* Remap residual Volt Lime primary accents on secondary pages to Corporate Teal in Professional skin */
+html.skin-professional .bg-\[\#D8FF00\] {
+  background-color: #0F766E !important;
+  color: #FFFFFF !important;
+  border-color: #0F766E !important;
+}
+
+html.skin-professional .bg-\[\#D8FF00\]:hover,
+html.skin-professional .hover\:bg-\[\#E5FF4D\]:hover {
+  background-color: #0D9488 !important;
+}
+
+html.skin-professional .zzz-ink-on-volt,
+html.skin-professional .zzz-ink-on-volt * {
+  color: #FFFFFF !important;
+}
+
+html.skin-professional .zzz-ink-on-volt .zzz-volt-on-ink,
+html.skin-professional .zzz-ink-on-volt .zzz-volt-on-ink * {
+  color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+html.skin-professional .text-\[\#D8FF00\] {
+  color: #0F766E !important;
+}
+
+html.skin-professional.dark .text-\[\#D8FF00\] {
+  color: #2DD4BF !important;
+}
+
+html.skin-professional .border-\[\#D8FF00\],
+html.skin-professional .hover\:border-\[\#D8FF00\]:hover,
+html.skin-professional .focus\:border-\[\#D8FF00\]:focus {
+  border-color: #0F766E !important;
+}
+
+html.skin-professional.dark .border-\[\#D8FF00\],
+html.skin-professional.dark .hover\:border-\[\#D8FF00\]:hover,
+html.skin-professional.dark .focus\:border-\[\#D8FF00\]:focus {
+  border-color: #14B8A6 !important;
+}
+
+/* Remap ZZZ hard black comic offset backing divs on secondary pages (e.g. PartDashboard toolbar) */
+html.skin-professional .zzz-chamfer-panel.bg-black\/85,
+html.skin-professional .zzz-chamfer-panel.bg-black\/90,
+html.skin-professional .zzz-chamfer-card.bg-black\/85 {
+  display: none !important;
+}
+
+html.skin-professional .zzz-chamfer-panel.p-\[2px\],
+html.skin-professional .zzz-chamfer-card.p-\[2px\] {
+  padding: 1px !important;
+  background-color: #E2E8F0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+html.skin-professional.dark .zzz-chamfer-panel.p-\[2px\],
+html.skin-professional.dark .zzz-chamfer-card.p-\[2px\] {
+  background-color: #1E293B !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Remap warm ZZZ concrete surfaces on secondary pages to crisp Corporate Slate */
+html.skin-professional .bg-\[\#F2F2ED\] {
+  background-color: #F8FAFC !important;
+}
+html.skin-professional .bg-\[\#EAEAE2\] {
+  background-color: #F1F5F9 !important;
+}
+html.skin-professional .border-\[\#D4D4CC\] {
+  border-color: #E2E8F0 !important;
+}
+
+/* Unified table row hover across all operational modules */
 .table-row-hover,
 .part-table-row-hover,
 .category-table-row-hover,
@@ -350,24 +649,40 @@ html.dark .zzz-dot-canvas {
   transition: background-color 150ms ease, box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.table-row-hover:hover,
-.part-table-row-hover:hover,
-.category-table-row-hover:hover,
-.pm-table-row-hover:hover {
+html.skin-professional .table-row-hover:hover,
+html.skin-professional .part-table-row-hover:hover,
+html.skin-professional .category-table-row-hover:hover,
+html.skin-professional .pm-table-row-hover:hover {
+  background-color: rgba(15, 118, 110, 0.06) !important;
+  box-shadow: inset 3px 0 0 #0F766E;
+}
+
+html.skin-professional.dark .table-row-hover:hover,
+html.skin-professional.dark .part-table-row-hover:hover,
+html.skin-professional.dark .category-table-row-hover:hover,
+html.skin-professional.dark .pm-table-row-hover:hover {
+  background-color: rgba(20, 184, 166, 0.1) !important;
+  box-shadow: inset 3px 0 0 #14B8A6;
+}
+
+html.skin-zzz .table-row-hover:hover,
+html.skin-zzz .part-table-row-hover:hover,
+html.skin-zzz .category-table-row-hover:hover,
+html.skin-zzz .pm-table-row-hover:hover {
   background-color: #F7FCD0 !important;
   box-shadow: inset 3px 0 0 #0E0E11;
 }
 
-html.dark .table-row-hover:hover,
-html.dark .part-table-row-hover:hover,
-html.dark .category-table-row-hover:hover,
-html.dark .pm-table-row-hover:hover {
+html.skin-zzz.dark .table-row-hover:hover,
+html.skin-zzz.dark .part-table-row-hover:hover,
+html.skin-zzz.dark .category-table-row-hover:hover,
+html.skin-zzz.dark .pm-table-row-hover:hover {
   background-color: rgba(216, 255, 0, 0.08) !important;
   box-shadow: inset 3px 0 0 #D8FF00;
 }
 
 /* ==========================================================================
-   Global Motion System (Snappy ZZZ Tactile Physics, Compositor-Only)
+   Global Motion System (Smooth Corporate + Snappy ZZZ, Compositor-Only)
    ========================================================================== */
 :root {
   --vt-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -536,71 +851,49 @@ html.dark .pm-table-row-hover:hover {
 }
 .vt-modal-body { animation: vtModalBodyFade 200ms var(--vt-ease-smooth) 60ms backwards; }
 
-/* Water ripple animations */
-@keyframes vtWaterCore {
-  0% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.25); }
-  45% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.15); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
-}
-@keyframes vtWaterWave {
-  0% { opacity: 0.68; transform: translate(-50%, -50%) scale(0.08); }
-  30% { opacity: 0.45; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
-}
-@keyframes vtWaterDroplet {
-  0% { opacity: 0.85; transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1); }
-  60% { opacity: 0.55; transform: translate(-50%, -50%) translate3d(var(--drop-x), var(--drop-y), 0) scale(0.85); }
-  100% { opacity: 0; transform: translate(-50%, -50%) translate3d(calc(var(--drop-x) * 1.25), calc(var(--drop-y) * 1.25 + 6px), 0) scale(0.2); }
-}
-.vt-water-core { animation: vtWaterCore 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.vt-water-wave-1 { animation: vtWaterWave 780ms cubic-bezier(0.12, 0.72, 0.28, 1) forwards; }
-.vt-water-wave-2 { animation: vtWaterWave 880ms cubic-bezier(0.12, 0.72, 0.28, 1) 130ms both; }
-.vt-water-wave-3 { animation: vtWaterWave 980ms cubic-bezier(0.12, 0.72, 0.28, 1) 260ms both; }
-.vt-water-droplet { animation: vtWaterDroplet 460ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
-
-/* Custom ZZZ Tactical Arrow Cursor */
+/* Custom ZZZ Tactical Arrow Cursor (active ONLY when html.skin-zzz.vt-cursor-zzz is present) */
 @media (pointer: fine) {
-  html.vt-cursor-zzz,
-  html.vt-cursor-zzz body {
+  html.skin-zzz.vt-cursor-zzz,
+  html.skin-zzz.vt-cursor-zzz body {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M3 2L25 11.5L16.5 15.2L21.5 23.5L17.6 25.8L12.6 17.5L7.4 24.4L3 2Z' fill='%23D8FF00' stroke='%230E0E11' stroke-width='2.1' stroke-linejoin='miter'/%3E%3Cpath d='M6.2 6.2L19.4 11.9L13.8 14.3L9.4 19.6L6.2 6.2Z' fill='%23F4F4F6' fill-opacity='0.38'/%3E%3Cpath d='M16.5 15.2L21.5 23.5L18.8 25L14.2 17L16.5 15.2Z' fill='%23FF5A1F'/%3E%3C/svg%3E") 3 2, auto;
   }
 
-  html.vt-cursor-zzz button:not(:disabled),
-  html.vt-cursor-zzz a[href],
-  html.vt-cursor-zzz [role="button"],
-  html.vt-cursor-zzz [role="tab"],
-  html.vt-cursor-zzz [role="menuitem"],
-  html.vt-cursor-zzz select,
-  html.vt-cursor-zzz summary,
-  html.vt-cursor-zzz .cursor-pointer {
+  html.skin-zzz.vt-cursor-zzz button:not(:disabled),
+  html.skin-zzz.vt-cursor-zzz a[href],
+  html.skin-zzz.vt-cursor-zzz [role="button"],
+  html.skin-zzz.vt-cursor-zzz [role="tab"],
+  html.skin-zzz.vt-cursor-zzz [role="menuitem"],
+  html.skin-zzz.vt-cursor-zzz select,
+  html.skin-zzz.vt-cursor-zzz summary,
+  html.skin-zzz.vt-cursor-zzz .cursor-pointer {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M3 2L25 11.5L16.5 15.2L21.5 23.5L17.6 25.8L12.6 17.5L7.4 24.4L3 2Z' fill='%23FF5A1F' stroke='%230E0E11' stroke-width='2.1' stroke-linejoin='miter'/%3E%3Cpath d='M6.5 6.4L19.5 11.9L14 14.2L9.6 19.5L6.5 6.4Z' fill='%23D8FF00'/%3E%3Cpath d='M1 1H6M1 1V6' stroke='%23D8FF00' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") 3 2, pointer;
   }
 
-  html.vt-cursor-zzz input[type="text"],
-  html.vt-cursor-zzz input[type="email"],
-  html.vt-cursor-zzz input[type="password"],
-  html.vt-cursor-zzz input[type="search"],
-  html.vt-cursor-zzz input[type="number"],
-  html.vt-cursor-zzz textarea {
+  html.skin-zzz.vt-cursor-zzz input[type="text"],
+  html.skin-zzz.vt-cursor-zzz input[type="email"],
+  html.skin-zzz.vt-cursor-zzz input[type="password"],
+  html.skin-zzz.vt-cursor-zzz input[type="search"],
+  html.skin-zzz.vt-cursor-zzz input[type="number"],
+  html.skin-zzz.vt-cursor-zzz textarea {
     cursor: text;
   }
 }
 
 /* Global tactile press */
 main button:not(:disabled) {
-  transition: transform 150ms var(--vt-ease-spring), background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 150ms ease;
+  transition: transform 150ms var(--vt-ease-smooth), background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 150ms ease;
 }
 
 main button:not(:disabled):active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-button:not(:disabled):hover > svg:first-child,
-.vt-icon-wiggle:hover svg {
+html.skin-zzz button:not(:disabled):hover > svg:first-child,
+html.skin-zzz .vt-icon-wiggle:hover svg {
   animation: vtCuteWiggle 360ms var(--vt-ease-spring);
 }
 
-/* Page & Grid Entrances */
+/* Page & Grid Entrances (Smooth in both skins) */
 main .vt-page-stage > div > *:nth-child(1) { animation: vtPopIn 240ms var(--vt-ease-smooth) backwards; }
 main .vt-page-stage > div > *:nth-child(2) { animation: vtPopIn 280ms var(--vt-ease-smooth) 35ms backwards; }
 main .vt-page-stage > div > *:nth-child(3) { animation: vtPopIn 320ms var(--vt-ease-smooth) 70ms backwards; }
@@ -628,16 +921,28 @@ main table tbody tr:nth-child(8)  { animation: vtRowCascade 200ms var(--vt-ease-
 main table tbody tr:nth-child(9)  { animation: vtRowCascade 200ms var(--vt-ease-smooth) 175ms backwards; }
 main table tbody tr:nth-child(10) { animation: vtRowCascade 200ms var(--vt-ease-smooth) 195ms backwards; }
 
-/* Focus ring — Volt Lime crisp ZZZ focus */
+/* Focus rings — Teal in Professional, Volt Lime in ZZZ */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
   transition: border-color 150ms ease, box-shadow 160ms var(--vt-ease-smooth), background-color 140ms ease;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):focus,
-select:focus,
-textarea:focus {
+html.skin-professional input:not([type="checkbox"]):not([type="radio"]):focus,
+html.skin-professional select:focus,
+html.skin-professional textarea:focus {
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+}
+
+html.skin-professional.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.skin-professional.dark select:focus,
+html.skin-professional.dark textarea:focus {
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.24);
+}
+
+html.skin-zzz input:not([type="checkbox"]):not([type="radio"]):focus,
+html.skin-zzz select:focus,
+html.skin-zzz textarea:focus {
   box-shadow: 0 0 0 2px rgba(216, 255, 0, 0.35);
 }
 
@@ -662,21 +967,30 @@ input[type="radio"]:checked {
 .vt-tooltip-pop { animation: vtTooltipPop 160ms var(--vt-ease-spring) backwards; }
 .vt-tooltip-pop-plain { animation: vtTooltipPopPlain 160ms var(--vt-ease-spring) backwards; }
 
-/* Interactive ZZZ Card Lift + Offset Shadow */
+/* Interactive Card Lift */
 .vt-card-lift {
-  transition: transform 160ms var(--vt-ease-smooth), border-color 150ms ease, box-shadow 160ms ease, background-color 150ms ease;
+  transition: transform 180ms var(--vt-ease-smooth), border-color 150ms ease, box-shadow 180ms ease, background-color 150ms ease;
 }
 
-.vt-card-lift:hover {
+html.skin-professional .vt-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+}
+
+html.skin-professional.dark .vt-card-lift:hover {
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.skin-zzz .vt-card-lift:hover {
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0px #000000;
 }
 
-html.dark .vt-card-lift:hover {
+html.skin-zzz.dark .vt-card-lift:hover {
   box-shadow: 4px 4px 0px #D8FF00;
 }
 
-.vt-card-lift:active {
+html.skin-zzz .vt-card-lift:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0px #000000;
 }
@@ -687,14 +1001,14 @@ html.dark .vt-card-lift:hover {
 }
 
 .vt-row-interactive:hover {
-  transform: translateX(4px);
+  transform: translateX(3px);
 }
 
 .vt-row-interactive:active {
-  transform: translateX(2px) scale(0.99);
+  transform: translateX(1px) scale(0.995);
 }
 
-/* Spotlight Surface — subtle Volt Lime sheen */
+/* Spotlight Surface */
 .vt-spotlight-card {
   position: relative;
   overflow: hidden;
@@ -707,6 +1021,14 @@ html.dark .vt-card-lift:hover {
   pointer-events: none;
   opacity: 0;
   transition: opacity 200ms ease;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(15, 118, 110, 0.08),
+    transparent 65%
+  );
+}
+
+html.skin-zzz .vt-spotlight-card::after {
   background: radial-gradient(
     220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
     rgba(216, 255, 0, 0.1),
@@ -743,6 +1065,64 @@ html.dark .vt-card-lift:hover {
   animation: vtSheenSweep 700ms ease-out;
 }
 
+/* ZZZ Living Motion Keyframes (Compositor-Only) */
+@keyframes zzzRadarSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes zzzSegIgnite {
+  0% { opacity: 0.2; transform: scaleY(0.45); }
+  65% { opacity: 1; transform: scaleY(1.12); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes zzzNumberPop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+@keyframes zzzLiveSheenLoop {
+  0%, 72% { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(320%) skewX(-20deg); opacity: 0; }
+}
+
+@keyframes zzzSpeedLine {
+  0% { transform: translateX(6px); opacity: 0.85; }
+  100% { transform: translateX(-14px); opacity: 0; }
+}
+
+.zzz-radar-sweep {
+  transform-origin: center;
+  animation: zzzRadarSpin 3.6s linear infinite;
+}
+
+.zzz-seg-ignite {
+  transform-origin: bottom center;
+  animation: zzzSegIgnite 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.zzz-number-pop {
+  animation: zzzNumberPop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html.skin-zzz .zzz-bar-live-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 36%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  pointer-events: none;
+  z-index: 20;
+  animation: zzzLiveSheenLoop 4.4s ease-in-out infinite;
+}
+
+.zzz-speed-line {
+  animation: zzzSpeedLine 360ms linear infinite;
+}
+
 /* Strict accessibility compliance */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -753,396 +1133,733 @@ html.dark .vt-card-lift:hover {
 }
 
 /* ==========================================================================
-   ZZZ Signature Dark Semantic Badges
+   PROFESSIONAL DARK MODE HARMONIZATION (Midnight Navy · Deep Slate · Bright Teal)
+   Completely isolated from ZZZ Neon Volt/Orange Dark Mode
    ========================================================================== */
-html.dark .vt-badge-open {
-  background-color: rgba(255, 90, 31, 0.18) !important;
-  color: #FF8A5B !important;
-  border-color: rgba(255, 90, 31, 0.55) !important;
+html.skin-professional.dark .vt-badge-open {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #FCD34D !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
 }
 
-html.dark .vt-badge-closed {
-  background-color: rgba(34, 197, 94, 0.16) !important;
-  color: #4ADE80 !important;
-  border-color: rgba(34, 197, 94, 0.5) !important;
+html.skin-professional.dark .vt-badge-closed {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
 }
 
-html.dark .vt-badge-approved {
-  background-color: rgba(216, 255, 0, 0.14) !important;
-  color: #D8FF00 !important;
-  border-color: rgba(216, 255, 0, 0.5) !important;
+html.skin-professional.dark .vt-badge-approved {
+  background-color: rgba(20, 184, 166, 0.16) !important;
+  color: #2DD4BF !important;
+  border-color: rgba(20, 184, 166, 0.42) !important;
 }
 
-html.dark .vt-badge-pending {
+html.skin-professional.dark .vt-badge-pending {
   background-color: rgba(245, 158, 11, 0.16) !important;
   color: #FBBF24 !important;
-  border-color: rgba(245, 158, 11, 0.5) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
 }
 
-html.dark .vt-badge-rejected {
-  background-color: rgba(244, 63, 94, 0.18) !important;
-  color: #FB7185 !important;
-  border-color: rgba(244, 63, 94, 0.52) !important;
-}
-
-html.dark .vt-badge-notyet {
-  background-color: rgba(154, 154, 168, 0.14) !important;
-  color: #D4D4DC !important;
-  border-color: rgba(154, 154, 168, 0.35) !important;
-}
-
-html.dark .vt-badge-breakdown {
-  background-color: rgba(244, 63, 94, 0.18) !important;
-  color: #FB7185 !important;
-  border-color: rgba(244, 63, 94, 0.52) !important;
-}
-
-html.dark .vt-badge-inconvenience {
-  background-color: rgba(255, 90, 31, 0.18) !important;
-  color: #FF8A5B !important;
-  border-color: rgba(255, 90, 31, 0.52) !important;
-}
-
-html.dark .vt-badge-external {
-  background-color: rgba(56, 189, 248, 0.16) !important;
-  color: #7DD3FC !important;
-  border-color: rgba(56, 189, 248, 0.5) !important;
-}
-
-html.dark .vt-badge-needcat {
-  background-color: rgba(216, 255, 0, 0.1) !important;
-  color: #D8FF00 !important;
-  border-color: rgba(216, 255, 0, 0.42) !important;
-}
-
-/* ==========================================================================
-   Full-App ZZZ Signature Dark Harmonization (All 25+ Operational Pages)
-   Zero split-brain contrast: Asphalt Charcoal + Graphite + Volt Lime + Safety Orange
-   ========================================================================== */
-
-/* Primary White & Panel Surfaces -> Graphite #16161B */
-html.dark .bg-white {
-  background-color: #16161B !important;
-  color: #F4F4F6;
-}
-
-html.dark .bg-white\/95 {
-  background-color: rgba(22, 22, 27, 0.98) !important;
-  border-color: #2D2D38 !important;
-}
-
-/* Canvas & Soft Nested Surfaces -> Asphalt #0E0E11 / Elevated #1C1C23 */
-html.dark .bg-\[\#F8FAFC\],
-html.dark .bg-\[\#F8FAFC\]\/80,
-html.dark .bg-\[\#F8FAFC\]\/70,
-html.dark .bg-\[\#F8FAFC\]\/60,
-html.dark .bg-\[\#F8FAFC\]\/50,
-html.dark .bg-\[\#F5F9FE\],
-html.dark .bg-\[\#F5F9FE\]\/80,
-html.dark .bg-\[\#F5F9FE\]\/70,
-html.dark .bg-\[\#F5F9FE\]\/60,
-html.dark .bg-\[\#F5F9FE\]\/50,
-html.dark .bg-\[\#F4F7FB\],
-html.dark .bg-\[\#F4F7FB\]\/70,
-html.dark .bg-slate-50 {
-  background-color: #0E0E11 !important;
-}
-
-html.dark .bg-\[\#F0FDFA\],
-html.dark .bg-\[\#F0FDFA\]\/80,
-html.dark .bg-\[\#F0FDFA\]\/70,
-html.dark .bg-\[\#F0FDFA\]\/60,
-html.dark .bg-\[\#F0FDFA\]\/50,
-html.dark .bg-\[\#EAF2FA\],
-html.dark .bg-\[\#EAF2FA\]\/80,
-html.dark .bg-\[\#EAF2FA\]\/70,
-html.dark .bg-\[\#EAF2FA\]\/60,
-html.dark .bg-\[\#EAF2FA\]\/50,
-html.dark .bg-\[\#F0F5FA\],
-html.dark .bg-slate-100 {
-  background-color: #1E1E26 !important;
-  color: #F4F4F6 !important;
-}
-
-/* Legacy Teal & Blue Primary Buttons on Secondary Modules -> Deep Safety Orange (4.9:1 contrast with white text!) */
-html.dark .bg-\[\#0F766E\],
-html.dark .bg-\[\#2563EB\] {
-  background-color: #D9480F !important;
-}
-html.dark .hover\:bg-\[\#115E59\]:hover,
-html.dark .hover\:bg-\[\#1D4ED8\]:hover {
-  background-color: #FF5A1F !important;
-}
-
-html.dark tr.bg-\[\#F8FAFC\],
-html.dark td.bg-\[\#F8FAFC\] {
-  background-color: #131318 !important;
-  color: #F4F4F6 !important;
-}
-
-html.dark .hover\:bg-\[\#F0FDFA\]:hover,
-html.dark .hover\:bg-\[\#F8FAFC\]:hover,
-html.dark .hover\:bg-\[\#EAF2FA\]:hover,
-html.dark .hover\:bg-\[\#F5F9FE\]:hover,
-html.dark .hover\:bg-\[\#EEF2F6\]:hover,
-html.dark tr.hover\:bg-\[\#EEF2F6\]:hover,
-html.dark td.hover\:bg-\[\#EEF2F6\]:hover,
-html.dark .hover\:bg-slate-100:hover,
-html.dark .hover\:bg-slate-50:hover {
-  background-color: #23232D !important;
-}
-
-html.dark .hover\:bg-slate-200:hover {
-  background-color: #2C2C38 !important;
-}
-
-/* Sharp Neo-Brutalist Borders & Dividers */
-html.dark .border-\[\#E2E8F0\],
-html.dark .border-\[\#E2E8F0\]\/90,
-html.dark .border-\[\#E2E8F0\]\/80,
-html.dark .border-\[\#E2E8F0\]\/70,
-html.dark .border-\[\#E0E8F0\],
-html.dark .border-\[\#E0E8F0\]\/90,
-html.dark .border-\[\#E0E8F0\]\/80,
-html.dark .border-\[\#E0E8F0\]\/70,
-html.dark .border-\[\#D9E4F2\],
-html.dark .border-\[\#D1DFEC\],
-html.dark .border-slate-200,
-html.dark .border-slate-200\/90,
-html.dark .border-slate-100 {
-  border-color: #2D2D38 !important;
-}
-
-html.dark .hover\:border-\[\#0D9488\]:hover {
-  border-color: #D8FF00 !important;
-}
-
-html.dark .divide-\[\#E2E8F0\] > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#E2E8F0\]\/70 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#E2E8F0\]\/60 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#E0E8F0\] > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#E0E8F0\]\/70 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#E0E8F0\]\/60 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#D9E4F2\] > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-\[\#D9E4F2\]\/60 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #272732 !important;
-}
-
-/* Crisp High-Contrast Typography Ramp */
-html.dark .text-\[\#0F172A\],
-html.dark .text-\[\#163653\],
-html.dark .text-\[\#193B68\],
-html.dark .text-slate-900,
-html.dark .text-black {
-  color: #F4F4F6 !important;
-}
-
-html.dark .text-\[\#1E293B\],
-html.dark .text-\[\#234564\],
-html.dark .text-slate-800,
-html.dark .text-slate-700 {
-  color: #D4D4DC !important;
-}
-
-html.dark .text-\[\#334155\],
-html.dark .text-\[\#405D79\],
-html.dark .text-slate-600 {
-  color: #A1A1B0 !important;
-}
-
-html.dark .text-\[\#64748B\],
-html.dark .text-\[\#4D6985\],
-html.dark .text-\[\#597894\],
-html.dark .text-\[\#6D82A6\],
-html.dark .text-slate-500 {
-  color: #8E8E9E !important;
-}
-
-/* Accent Text -> ZZZ Volt Lime & Safety Orange */
-html.dark .text-\[\#0F766E\],
-html.dark .text-\[\#0D9488\],
-html.dark .text-\[\#49759E\] {
-  color: #D8FF00 !important;
-}
-
-html.dark .text-\[\#3566B3\] {
-  color: #FF7847 !important;
-}
-
-html.dark .text-\[\#21834A\],
-html.dark .text-\[\#15803D\] {
-  color: #4ADE80 !important;
-}
-
-html.dark .text-\[\#087F8C\],
-html.dark .text-\[\#0E7490\] {
-  color: #38BDF8 !important;
-}
-
-html.dark .text-\[\#B87514\],
-html.dark .text-\[\#B45309\] {
-  color: #FBBF24 !important;
-}
-
-html.dark .text-\[\#C53B49\],
-html.dark .text-\[\#BE123C\] {
-  color: #FB7185 !important;
-}
-
-/* Preserve ink-black text on Volt Lime surfaces in both Light and Dark modes, with inverted Volt-on-Ink badge exception */
-.zzz-ink-on-volt,
-.zzz-ink-on-volt * {
-  color: #0E0E11 !important;
-}
-.zzz-ink-on-volt .zzz-volt-on-ink,
-.zzz-ink-on-volt .zzz-volt-on-ink * {
-  color: #D8FF00 !important;
-}
-
-/* Form Controls */
-html.dark input,
-html.dark select,
-html.dark textarea {
-  background-color: #131318 !important;
-  color: #F4F4F6 !important;
-  border-color: #2D2D38 !important;
-}
-
-html.dark input:focus,
-html.dark select:focus,
-html.dark textarea:focus {
-  border-color: #D8FF00 !important;
-}
-
-html.dark input::placeholder,
-html.dark textarea::placeholder {
-  color: #6B6B7A !important;
-}
-
-/* Tables */
-html.dark thead.bg-\[\#F8FAFC\],
-html.dark thead.bg-\[\#F0FDFA\],
-html.dark thead.bg-\[\#F5F9FE\],
-html.dark thead.bg-\[\#EAF2FA\],
-html.dark thead.bg-\[\#F4F7FB\],
-html.dark table thead {
-  background-color: #1C1C23 !important;
-  color: #9A9AA8 !important;
-}
-
-html.dark .shadow-2xs,
-html.dark .shadow-xs,
-html.dark .shadow-sm {
-  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.55) !important;
-}
-
-/* Soft Tinted Banner / Card Backgrounds in ZZZ Dark Mode */
-html.dark .bg-\[\#EDF3FC\],
-html.dark .bg-blue-50 {
-  background-color: rgba(255, 90, 31, 0.14) !important;
-  color: #FF8A5B !important;
-  border-color: rgba(255, 90, 31, 0.42) !important;
-}
-
-html.dark .bg-\[\#ECF7F0\],
-html.dark .bg-emerald-50 {
-  background-color: rgba(34, 197, 94, 0.14) !important;
-  color: #4ADE80 !important;
-  border-color: rgba(34, 197, 94, 0.4) !important;
-}
-
-html.dark .bg-\[\#E8F6F8\],
-html.dark .bg-teal-50,
-html.dark .bg-cyan-50 {
-  background-color: rgba(216, 255, 0, 0.1) !important;
-  color: #D8FF00 !important;
-  border-color: rgba(216, 255, 0, 0.35) !important;
-}
-
-html.dark .bg-\[\#FDF6E9\],
-html.dark .bg-amber-50 {
-  background-color: rgba(245, 158, 11, 0.16) !important;
-  color: #FBBF24 !important;
-  border-color: rgba(245, 158, 11, 0.4) !important;
-}
-
-html.dark .bg-\[\#FDF0F1\],
-html.dark .bg-red-50,
-html.dark .bg-rose-50 {
+html.skin-professional.dark .vt-badge-rejected,
+html.skin-professional.dark .vt-badge-breakdown {
   background-color: rgba(244, 63, 94, 0.16) !important;
   color: #FB7185 !important;
   border-color: rgba(244, 63, 94, 0.42) !important;
 }
 
-html.dark .bg-\[\#F3EEFB\],
-html.dark .bg-purple-50 {
+html.skin-professional.dark .vt-badge-notyet {
+  background-color: rgba(148, 163, 184, 0.14) !important;
+  color: #CBD5E1 !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+}
+
+html.skin-professional.dark .vt-badge-inconvenience {
+  background-color: rgba(249, 115, 22, 0.16) !important;
+  color: #FDBA74 !important;
+  border-color: rgba(249, 115, 22, 0.42) !important;
+}
+
+html.skin-professional.dark .vt-badge-external {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+  color: #7DD3FC !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+}
+
+html.skin-professional.dark .vt-badge-needcat {
+  background-color: rgba(20, 184, 166, 0.14) !important;
+  color: #5EEAD4 !important;
+  border-color: rgba(20, 184, 166, 0.38) !important;
+}
+
+html.skin-professional.dark .bg-white {
+  background-color: #0F172A !important;
+  color: #F8FAFC;
+}
+
+html.skin-professional.dark .bg-white\/95 {
+  background-color: rgba(15, 23, 42, 0.96) !important;
+  border-color: #1E293B !important;
+}
+
+html.skin-professional.dark .bg-\[\#F8FAFC\],
+html.skin-professional.dark .bg-\[\#F8FAFC\]\/80,
+html.skin-professional.dark .bg-\[\#F8FAFC\]\/70,
+html.skin-professional.dark .bg-\[\#F8FAFC\]\/60,
+html.skin-professional.dark .bg-\[\#F8FAFC\]\/50,
+html.skin-professional.dark .bg-\[\#F5F9FE\],
+html.skin-professional.dark .bg-\[\#F4F7FB\],
+html.skin-professional.dark .bg-\[\#F2F2ED\],
+html.skin-professional.dark .bg-slate-50 {
+  background-color: #0B1120 !important;
+}
+
+html.skin-professional.dark .bg-\[\#F0FDFA\],
+html.skin-professional.dark .bg-\[\#EAF2FA\],
+html.skin-professional.dark .bg-\[\#F0F5FA\],
+html.skin-professional.dark .bg-\[\#EAEAE2\],
+html.skin-professional.dark .bg-slate-100 {
+  background-color: #1E293B !important;
+  color: #F8FAFC !important;
+}
+
+html.skin-professional.dark .bg-\[\#0F766E\] {
+  background-color: #0D9488 !important;
+  color: #FFFFFF !important;
+}
+
+html.skin-professional.dark .hover\:bg-\[\#115E59\]:hover,
+html.skin-professional.dark .hover\:bg-\[\#0D9488\]:hover {
+  background-color: #14B8A6 !important;
+}
+
+html.skin-professional.dark .bg-\[\#16161B\],
+html.skin-professional.dark .bg-\[\#141419\],
+html.skin-professional.dark .bg-\[\#14141A\],
+html.skin-professional.dark .bg-\[\#18181F\] {
+  background-color: #0F172A !important;
+}
+
+html.skin-professional.dark .bg-\[\#0E0E11\],
+html.skin-professional.dark .bg-\[\#0F0F14\],
+html.skin-professional.dark .bg-\[\#111116\] {
+  background-color: #0B1120 !important;
+}
+
+html.skin-professional.dark .bg-\[\#1E1E26\],
+html.skin-professional.dark .bg-\[\#1E1E28\],
+html.skin-professional.dark .bg-\[\#1C1C23\],
+html.skin-professional.dark .bg-\[\#1C1C24\],
+html.skin-professional.dark .bg-\[\#1B1B23\],
+html.skin-professional.dark .bg-\[\#1F1F28\] {
+  background-color: #1E293B !important;
+}
+
+html.skin-professional.dark tr.bg-\[\#F8FAFC\],
+html.skin-professional.dark td.bg-\[\#F8FAFC\] {
+  background-color: #111827 !important;
+  color: #F8FAFC !important;
+}
+
+html.skin-professional.dark .hover\:bg-\[\#F0FDFA\]:hover,
+html.skin-professional.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.skin-professional.dark .hover\:bg-\[\#EAF2FA\]:hover,
+html.skin-professional.dark .hover\:bg-\[\#F5F9FE\]:hover,
+html.skin-professional.dark .hover\:bg-\[\#EEF2F6\]:hover,
+html.skin-professional.dark .hover\:bg-slate-100:hover,
+html.skin-professional.dark .hover\:bg-slate-50:hover {
+  background-color: #1E293B !important;
+}
+
+html.skin-professional.dark .border-\[\#E2E8F0\],
+html.skin-professional.dark .border-\[\#E0E8F0\],
+html.skin-professional.dark .border-\[\#D9E4F2\],
+html.skin-professional.dark .border-\[\#D1DFEC\],
+html.skin-professional.dark .border-\[\#D4D4CC\],
+html.skin-professional.dark .border-\[\#2A2A35\],
+html.skin-professional.dark .border-\[\#2D2D38\],
+html.skin-professional.dark .border-\[\#2C2C38\],
+html.skin-professional.dark .border-\[\#323240\],
+html.skin-professional.dark .border-slate-200,
+html.skin-professional.dark .border-slate-100 {
+  border-color: #1E293B !important;
+}
+
+html.skin-professional.dark .divide-\[\#E2E8F0\] > :not([hidden]) ~ :not([hidden]),
+html.skin-professional.dark .divide-\[\#E0E8F0\] > :not([hidden]) ~ :not([hidden]),
+html.skin-professional.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.skin-professional.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B !important;
+}
+
+html.skin-professional.dark .text-\[\#0F172A\],
+html.skin-professional.dark .text-\[\#163653\],
+html.skin-professional.dark .text-\[\#193B68\],
+html.skin-professional.dark .text-\[\#0E0E11\],
+html.skin-professional.dark .text-slate-900,
+html.skin-professional.dark .text-black {
+  color: #F8FAFC !important;
+}
+
+html.skin-professional.dark .text-\[\#1E293B\],
+html.skin-professional.dark .text-\[\#234564\],
+html.skin-professional.dark .text-slate-800,
+html.skin-professional.dark .text-slate-700 {
+  color: #E2E8F0 !important;
+}
+
+html.skin-professional.dark .text-\[\#334155\],
+html.skin-professional.dark .text-\[\#405D79\],
+html.skin-professional.dark .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+
+html.skin-professional.dark .text-\[\#64748B\],
+html.skin-professional.dark .text-\[\#52525E\],
+html.skin-professional.dark .text-\[\#4D6985\],
+html.skin-professional.dark .text-\[\#597894\],
+html.skin-professional.dark .text-\[\#6D82A6\],
+html.skin-professional.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.skin-professional.dark .text-\[\#0F766E\],
+html.skin-professional.dark .text-\[\#0D9488\],
+html.skin-professional.dark .text-\[\#49759E\] {
+  color: #2DD4BF !important;
+}
+
+html.skin-professional.dark .text-\[\#21834A\],
+html.skin-professional.dark .text-\[\#15803D\] {
+  color: #34D399 !important;
+}
+
+html.skin-professional.dark .text-\[\#087F8C\],
+html.skin-professional.dark .text-\[\#0E7490\] {
+  color: #38BDF8 !important;
+}
+
+html.skin-professional.dark .text-\[\#B87514\],
+html.skin-professional.dark .text-\[\#B45309\] {
+  color: #FBBF24 !important;
+}
+
+html.skin-professional.dark .text-\[\#C53B49\],
+html.skin-professional.dark .text-\[\#BE123C\] {
+  color: #FB7185 !important;
+}
+
+html.skin-professional.dark input,
+html.skin-professional.dark select,
+html.skin-professional.dark textarea {
+  background-color: #0B1120 !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+
+html.skin-professional.dark input:focus,
+html.skin-professional.dark select:focus,
+html.skin-professional.dark textarea:focus {
+  border-color: #14B8A6 !important;
+}
+
+html.skin-professional.dark input::placeholder,
+html.skin-professional.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+html.skin-professional.dark table thead {
+  background-color: #1E293B !important;
+  color: #94A3B8 !important;
+}
+
+html.skin-professional.dark .bg-\[\#EDF3FC\],
+html.skin-professional.dark .bg-blue-50 {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+  color: #7DD3FC !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+html.skin-professional.dark .bg-\[\#ECF7F0\],
+html.skin-professional.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  color: #34D399 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.skin-professional.dark .bg-\[\#E8F6F8\],
+html.skin-professional.dark .bg-teal-50,
+html.skin-professional.dark .bg-cyan-50 {
+  background-color: rgba(20, 184, 166, 0.14) !important;
+  color: #2DD4BF !important;
+  border-color: rgba(20, 184, 166, 0.35) !important;
+}
+
+html.skin-professional.dark .bg-\[\#FDF6E9\],
+html.skin-professional.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.15) !important;
+  color: #FCD34D !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.skin-professional.dark .bg-\[\#FDF0F1\],
+html.skin-professional.dark .bg-red-50,
+html.skin-professional.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+  color: #FB7185 !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+html.skin-professional.dark .bg-\[\#F3EEFB\],
+html.skin-professional.dark .bg-purple-50 {
+  background-color: rgba(167, 139, 250, 0.15) !important;
+  color: #C4B5FD !important;
+  border-color: rgba(167, 139, 250, 0.35) !important;
+}
+
+html.skin-professional.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+
+html.skin-professional.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.2) !important;
+  color: #FDA4AF !important;
+  border-color: rgba(244, 63, 94, 0.4) !important;
+}
+
+html.skin-professional.dark .bg-purple-100 {
+  background-color: rgba(167, 139, 250, 0.2) !important;
+  color: #DDD6FE !important;
+  border-color: rgba(167, 139, 250, 0.4) !important;
+}
+
+html.skin-professional.dark .from-\[\#F0FDFA\]\/70,
+html.skin-professional.dark .from-\[\#F0FDFA\]\/60,
+html.skin-professional.dark .from-\[\#EAF2FA\]\/70,
+html.skin-professional.dark .from-\[\#EAF2FA\]\/60,
+html.skin-professional.dark .from-blue-50\/40,
+html.skin-professional.dark .from-violet-50\/30 {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+}
+
+html.skin-professional.dark line[stroke="#E2E8F0"],
+html.skin-professional.dark line[stroke="#E0E8F0"],
+html.skin-professional.dark line[stroke="#D9E4F2"],
+html.skin-professional.dark line[stroke="#CBD9E8"] {
+  stroke: #1E293B !important;
+}
+
+html.skin-professional.dark text.fill-\[\#0F172A\],
+html.skin-professional.dark text.fill-\[\#1E293B\],
+html.skin-professional.dark text.fill-\[\#163653\],
+html.skin-professional.dark text.fill-\[\#234564\],
+html.skin-professional.dark text.fill-\[\#193B68\] {
+  fill: #F8FAFC !important;
+}
+
+html.skin-professional.dark text.fill-\[\#334155\],
+html.skin-professional.dark text.fill-\[\#64748B\],
+html.skin-professional.dark text.fill-\[\#405D79\],
+html.skin-professional.dark text.fill-\[\#4D6985\],
+html.skin-professional.dark text.fill-\[\#6D82A6\] {
+  fill: #94A3B8 !important;
+}
+
+html.skin-professional.dark circle[fill="#FFFFFF"] {
+  fill: #0F172A !important;
+}
+
+html.skin-professional.dark rect[fill="#F0FDFA"],
+html.skin-professional.dark rect[fill="#EAF2FA"] {
+  fill: #1E293B !important;
+}
+
+/* ==========================================================================
+   ZZZ Signature Dark Semantic Badges & Harmonization (Scoped strictly to ZZZ)
+   ========================================================================== */
+html.skin-zzz.dark .vt-badge-open {
+  background-color: rgba(255, 90, 31, 0.18) !important;
+  color: #FF8A5B !important;
+  border-color: rgba(255, 90, 31, 0.55) !important;
+}
+
+html.skin-zzz.dark .vt-badge-closed {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  color: #4ADE80 !important;
+  border-color: rgba(34, 197, 94, 0.5) !important;
+}
+
+html.skin-zzz.dark .vt-badge-approved {
+  background-color: rgba(216, 255, 0, 0.14) !important;
+  color: #D8FF00 !important;
+  border-color: rgba(216, 255, 0, 0.5) !important;
+}
+
+html.skin-zzz.dark .vt-badge-pending {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #FBBF24 !important;
+  border-color: rgba(245, 158, 11, 0.5) !important;
+}
+
+html.skin-zzz.dark .vt-badge-rejected {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+  color: #FB7185 !important;
+  border-color: rgba(244, 63, 94, 0.52) !important;
+}
+
+html.skin-zzz.dark .vt-badge-notyet {
+  background-color: rgba(154, 154, 168, 0.14) !important;
+  color: #D4D4DC !important;
+  border-color: rgba(154, 154, 168, 0.35) !important;
+}
+
+html.skin-zzz.dark .vt-badge-breakdown {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+  color: #FB7185 !important;
+  border-color: rgba(244, 63, 94, 0.52) !important;
+}
+
+html.skin-zzz.dark .vt-badge-inconvenience {
+  background-color: rgba(255, 90, 31, 0.18) !important;
+  color: #FF8A5B !important;
+  border-color: rgba(255, 90, 31, 0.52) !important;
+}
+
+html.skin-zzz.dark .vt-badge-external {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+  color: #7DD3FC !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+}
+
+html.skin-zzz.dark .vt-badge-needcat {
+  background-color: rgba(216, 255, 0, 0.1) !important;
+  color: #D8FF00 !important;
+  border-color: rgba(216, 255, 0, 0.42) !important;
+}
+
+/* Primary White & Panel Surfaces -> Graphite #16161B */
+html.skin-zzz.dark .bg-white {
+  background-color: #16161B !important;
+  color: #F4F4F6;
+}
+
+html.skin-zzz.dark .bg-white\/95 {
+  background-color: rgba(22, 22, 27, 0.98) !important;
+  border-color: #2D2D38 !important;
+}
+
+/* Canvas & Soft Nested Surfaces -> Asphalt #0E0E11 / Elevated #1C1C23 */
+html.skin-zzz.dark .bg-\[\#F8FAFC\],
+html.skin-zzz.dark .bg-\[\#F8FAFC\]\/80,
+html.skin-zzz.dark .bg-\[\#F8FAFC\]\/70,
+html.skin-zzz.dark .bg-\[\#F8FAFC\]\/60,
+html.skin-zzz.dark .bg-\[\#F8FAFC\]\/50,
+html.skin-zzz.dark .bg-\[\#F5F9FE\],
+html.skin-zzz.dark .bg-\[\#F5F9FE\]\/80,
+html.skin-zzz.dark .bg-\[\#F5F9FE\]\/70,
+html.skin-zzz.dark .bg-\[\#F5F9FE\]\/60,
+html.skin-zzz.dark .bg-\[\#F5F9FE\]\/50,
+html.skin-zzz.dark .bg-\[\#F4F7FB\],
+html.skin-zzz.dark .bg-\[\#F4F7FB\]\/70,
+html.skin-zzz.dark .bg-slate-50 {
+  background-color: #0E0E11 !important;
+}
+
+html.skin-zzz.dark .bg-\[\#F0FDFA\],
+html.skin-zzz.dark .bg-\[\#F0FDFA\]\/80,
+html.skin-zzz.dark .bg-\[\#F0FDFA\]\/70,
+html.skin-zzz.dark .bg-\[\#F0FDFA\]\/60,
+html.skin-zzz.dark .bg-\[\#F0FDFA\]\/50,
+html.skin-zzz.dark .bg-\[\#EAF2FA\],
+html.skin-zzz.dark .bg-\[\#EAF2FA\]\/80,
+html.skin-zzz.dark .bg-\[\#EAF2FA\]\/70,
+html.skin-zzz.dark .bg-\[\#EAF2FA\]\/60,
+html.skin-zzz.dark .bg-\[\#EAF2FA\]\/50,
+html.skin-zzz.dark .bg-\[\#F0F5FA\],
+html.skin-zzz.dark .bg-slate-100 {
+  background-color: #1E1E26 !important;
+  color: #F4F4F6 !important;
+}
+
+/* Legacy Teal & Blue Primary Buttons on Secondary Modules -> Deep Safety Orange */
+html.skin-zzz.dark .bg-\[\#0F766E\],
+html.skin-zzz.dark .bg-\[\#2563EB\] {
+  background-color: #D9480F !important;
+}
+html.skin-zzz.dark .hover\:bg-\[\#115E59\]:hover,
+html.skin-zzz.dark .hover\:bg-\[\#1D4ED8\]:hover {
+  background-color: #FF5A1F !important;
+}
+
+html.skin-zzz.dark tr.bg-\[\#F8FAFC\],
+html.skin-zzz.dark td.bg-\[\#F8FAFC\] {
+  background-color: #131318 !important;
+  color: #F4F4F6 !important;
+}
+
+html.skin-zzz.dark .hover\:bg-\[\#F0FDFA\]:hover,
+html.skin-zzz.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.skin-zzz.dark .hover\:bg-\[\#EAF2FA\]:hover,
+html.skin-zzz.dark .hover\:bg-\[\#F5F9FE\]:hover,
+html.skin-zzz.dark .hover\:bg-\[\#EEF2F6\]:hover,
+html.skin-zzz.dark tr.hover\:bg-\[\#EEF2F6\]:hover,
+html.skin-zzz.dark td.hover\:bg-\[\#EEF2F6\]:hover,
+html.skin-zzz.dark .hover\:bg-slate-100:hover,
+html.skin-zzz.dark .hover\:bg-slate-50:hover {
+  background-color: #23232D !important;
+}
+
+html.skin-zzz.dark .hover\:bg-slate-200:hover {
+  background-color: #2C2C38 !important;
+}
+
+/* Sharp Neo-Brutalist Borders & Dividers */
+html.skin-zzz.dark .border-\[\#E2E8F0\],
+html.skin-zzz.dark .border-\[\#E2E8F0\]\/90,
+html.skin-zzz.dark .border-\[\#E2E8F0\]\/80,
+html.skin-zzz.dark .border-\[\#E2E8F0\]\/70,
+html.skin-zzz.dark .border-\[\#E0E8F0\],
+html.skin-zzz.dark .border-\[\#E0E8F0\]\/90,
+html.skin-zzz.dark .border-\[\#E0E8F0\]\/80,
+html.skin-zzz.dark .border-\[\#E0E8F0\]\/70,
+html.skin-zzz.dark .border-\[\#D9E4F2\],
+html.skin-zzz.dark .border-\[\#D1DFEC\],
+html.skin-zzz.dark .border-slate-200,
+html.skin-zzz.dark .border-slate-200\/90,
+html.skin-zzz.dark .border-slate-100 {
+  border-color: #2D2D38 !important;
+}
+
+html.skin-zzz.dark .hover\:border-\[\#0D9488\]:hover {
+  border-color: #D8FF00 !important;
+}
+
+html.skin-zzz.dark .divide-\[\#E2E8F0\] > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#E2E8F0\]\/70 > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#E2E8F0\]\/60 > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#E0E8F0\] > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#E0E8F0\]\/70 > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#E0E8F0\]\/60 > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#D9E4F2\] > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-\[\#D9E4F2\]\/60 > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.skin-zzz.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #272732 !important;
+}
+
+/* Crisp High-Contrast Typography Ramp */
+html.skin-zzz.dark .text-\[\#0F172A\],
+html.skin-zzz.dark .text-\[\#163653\],
+html.skin-zzz.dark .text-\[\#193B68\],
+html.skin-zzz.dark .text-slate-900,
+html.skin-zzz.dark .text-black {
+  color: #F4F4F6 !important;
+}
+
+html.skin-zzz.dark .text-\[\#1E293B\],
+html.skin-zzz.dark .text-\[\#234564\],
+html.skin-zzz.dark .text-slate-800,
+html.skin-zzz.dark .text-slate-700 {
+  color: #D4D4DC !important;
+}
+
+html.skin-zzz.dark .text-\[\#334155\],
+html.skin-zzz.dark .text-\[\#405D79\],
+html.skin-zzz.dark .text-slate-600 {
+  color: #A1A1B0 !important;
+}
+
+html.skin-zzz.dark .text-\[\#64748B\],
+html.skin-zzz.dark .text-\[\#4D6985\],
+html.skin-zzz.dark .text-\[\#597894\],
+html.skin-zzz.dark .text-\[\#6D82A6\],
+html.skin-zzz.dark .text-slate-500 {
+  color: #8E8E9E !important;
+}
+
+/* Accent Text -> ZZZ Volt Lime & Safety Orange */
+html.skin-zzz.dark .text-\[\#0F766E\],
+html.skin-zzz.dark .text-\[\#0D9488\],
+html.skin-zzz.dark .text-\[\#49759E\] {
+  color: #D8FF00 !important;
+}
+
+html.skin-zzz.dark .text-\[\#3566B3\] {
+  color: #FF7847 !important;
+}
+
+html.skin-zzz.dark .text-\[\#21834A\],
+html.skin-zzz.dark .text-\[\#15803D\] {
+  color: #4ADE80 !important;
+}
+
+html.skin-zzz.dark .text-\[\#087F8C\],
+html.skin-zzz.dark .text-\[\#0E7490\] {
+  color: #38BDF8 !important;
+}
+
+html.skin-zzz.dark .text-\[\#B87514\],
+html.skin-zzz.dark .text-\[\#B45309\] {
+  color: #FBBF24 !important;
+}
+
+html.skin-zzz.dark .text-\[\#C53B49\],
+html.skin-zzz.dark .text-\[\#BE123C\] {
+  color: #FB7185 !important;
+}
+
+/* Preserve ink-black text on Volt Lime surfaces in ZZZ skin */
+html.skin-zzz .zzz-ink-on-volt,
+html.skin-zzz .zzz-ink-on-volt * {
+  color: #0E0E11 !important;
+}
+html.skin-zzz .zzz-ink-on-volt .zzz-volt-on-ink,
+html.skin-zzz .zzz-ink-on-volt .zzz-volt-on-ink * {
+  color: #D8FF00 !important;
+}
+
+/* Form Controls */
+html.skin-zzz.dark input,
+html.skin-zzz.dark select,
+html.skin-zzz.dark textarea {
+  background-color: #131318 !important;
+  color: #F4F4F6 !important;
+  border-color: #2D2D38 !important;
+}
+
+html.skin-zzz.dark input:focus,
+html.skin-zzz.dark select:focus,
+html.skin-zzz.dark textarea:focus {
+  border-color: #D8FF00 !important;
+}
+
+html.skin-zzz.dark input::placeholder,
+html.skin-zzz.dark textarea::placeholder {
+  color: #6B6B7A !important;
+}
+
+/* Tables */
+html.skin-zzz.dark thead.bg-\[\#F8FAFC\],
+html.skin-zzz.dark thead.bg-\[\#F0FDFA\],
+html.skin-zzz.dark thead.bg-\[\#F5F9FE\],
+html.skin-zzz.dark thead.bg-\[\#EAF2FA\],
+html.skin-zzz.dark thead.bg-\[\#F4F7FB\],
+html.skin-zzz.dark table thead {
+  background-color: #1C1C23 !important;
+  color: #9A9AA8 !important;
+}
+
+html.skin-zzz.dark .shadow-2xs,
+html.skin-zzz.dark .shadow-xs,
+html.skin-zzz.dark .shadow-sm {
+  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Soft Tinted Banner / Card Backgrounds in ZZZ Dark Mode */
+html.skin-zzz.dark .bg-\[\#EDF3FC\],
+html.skin-zzz.dark .bg-blue-50 {
+  background-color: rgba(255, 90, 31, 0.14) !important;
+  color: #FF8A5B !important;
+  border-color: rgba(255, 90, 31, 0.42) !important;
+}
+
+html.skin-zzz.dark .bg-\[\#ECF7F0\],
+html.skin-zzz.dark .bg-emerald-50 {
+  background-color: rgba(34, 197, 94, 0.14) !important;
+  color: #4ADE80 !important;
+  border-color: rgba(34, 197, 94, 0.4) !important;
+}
+
+html.skin-zzz.dark .bg-\[\#E8F6F8\],
+html.skin-zzz.dark .bg-teal-50,
+html.skin-zzz.dark .bg-cyan-50 {
+  background-color: rgba(216, 255, 0, 0.1) !important;
+  color: #D8FF00 !important;
+  border-color: rgba(216, 255, 0, 0.35) !important;
+}
+
+html.skin-zzz.dark .bg-\[\#FDF6E9\],
+html.skin-zzz.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  color: #FBBF24 !important;
+  border-color: rgba(245, 158, 11, 0.4) !important;
+}
+
+html.skin-zzz.dark .bg-\[\#FDF0F1\],
+html.skin-zzz.dark .bg-red-50,
+html.skin-zzz.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+  color: #FB7185 !important;
+  border-color: rgba(244, 63, 94, 0.42) !important;
+}
+
+html.skin-zzz.dark .bg-\[\#F3EEFB\],
+html.skin-zzz.dark .bg-purple-50 {
   background-color: rgba(167, 139, 250, 0.16) !important;
   color: #C4B5FD !important;
   border-color: rgba(167, 139, 250, 0.4) !important;
 }
 
-html.dark .bg-emerald-100 {
+html.skin-zzz.dark .bg-emerald-100 {
   background-color: rgba(34, 197, 94, 0.22) !important;
   color: #86EFAC !important;
   border-color: rgba(34, 197, 94, 0.45) !important;
 }
 
-html.dark .bg-rose-100 {
+html.skin-zzz.dark .bg-rose-100 {
   background-color: rgba(244, 63, 94, 0.22) !important;
   color: #FDA4AF !important;
   border-color: rgba(244, 63, 94, 0.45) !important;
 }
 
-html.dark .bg-purple-100 {
+html.skin-zzz.dark .bg-purple-100 {
   background-color: rgba(167, 139, 250, 0.22) !important;
   color: #DDD6FE !important;
   border-color: rgba(167, 139, 250, 0.45) !important;
 }
 
 /* Modal headers in ZZZ Dark Mode */
-html.dark .from-\[\#F0FDFA\]\/70,
-html.dark .from-\[\#F0FDFA\]\/60,
-html.dark .from-\[\#EAF2FA\]\/70,
-html.dark .from-\[\#EAF2FA\]\/60,
-html.dark .from-blue-50\/40,
-html.dark .from-violet-50\/30 {
+html.skin-zzz.dark .from-\[\#F0FDFA\]\/70,
+html.skin-zzz.dark .from-\[\#F0FDFA\]\/60,
+html.skin-zzz.dark .from-\[\#EAF2FA\]\/70,
+html.skin-zzz.dark .from-\[\#EAF2FA\]\/60,
+html.skin-zzz.dark .from-blue-50\/40,
+html.skin-zzz.dark .from-violet-50\/30 {
   background: #1C1C23 !important;
   border-color: #2D2D38 !important;
 }
 
 /* SVG Chart styling in ZZZ Dark Mode */
-html.dark line[stroke="#E2E8F0"],
-html.dark line[stroke="#E0E8F0"],
-html.dark line[stroke="#D9E4F2"],
-html.dark line[stroke="#CBD9E8"] {
+html.skin-zzz.dark line[stroke="#E2E8F0"],
+html.skin-zzz.dark line[stroke="#E0E8F0"],
+html.skin-zzz.dark line[stroke="#D9E4F2"],
+html.skin-zzz.dark line[stroke="#CBD9E8"] {
   stroke: #2A2A35 !important;
 }
 
-html.dark text.fill-\[\#0F172A\],
-html.dark text.fill-\[\#1E293B\],
-html.dark text.fill-\[\#163653\],
-html.dark text.fill-\[\#234564\],
-html.dark text.fill-\[\#193B68\] {
+html.skin-zzz.dark text.fill-\[\#0F172A\],
+html.skin-zzz.dark text.fill-\[\#1E293B\],
+html.skin-zzz.dark text.fill-\[\#163653\],
+html.skin-zzz.dark text.fill-\[\#234564\],
+html.skin-zzz.dark text.fill-\[\#193B68\] {
   fill: #F4F4F6 !important;
 }
 
-html.dark text.fill-\[\#334155\],
-html.dark text.fill-\[\#64748B\],
-html.dark text.fill-\[\#405D79\],
-html.dark text.fill-\[\#4D6985\],
-html.dark text.fill-\[\#6D82A6\] {
+html.skin-zzz.dark text.fill-\[\#334155\],
+html.skin-zzz.dark text.fill-\[\#64748B\],
+html.skin-zzz.dark text.fill-\[\#405D79\],
+html.skin-zzz.dark text.fill-\[\#4D6985\],
+html.skin-zzz.dark text.fill-\[\#6D82A6\] {
   fill: #9A9AA8 !important;
 }
 
-html.dark circle[fill="#FFFFFF"] {
+html.skin-zzz.dark circle[fill="#FFFFFF"] {
   fill: #16161B !important;
 }
 
-html.dark rect[fill="#F0FDFA"],
-html.dark rect[fill="#EAF2FA"] {
+html.skin-zzz.dark rect[fill="#F0FDFA"],
+html.skin-zzz.dark rect[fill="#EAF2FA"] {
   fill: #23232D !important;
 }
-
-

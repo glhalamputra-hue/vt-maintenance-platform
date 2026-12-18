@@ -1,12 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BangbooAgentState,
   BangbooId,
   createInitialBangboos,
-  stepBangbooPatrol,
-  triggerBangbooReaction
+  stepBangbooPatrolWithSnack,
+  subscribeBangbooCommands,
+  triggerBangbooReaction,
+  triggerSquadBoost,
+  triggerSquadRally
 } from '../../utils/bangbooPatrol.js';
+import { playUiSound } from '../../utils/soundEffects.js';
+import { triggerCelebrationBurst } from '../../utils/zzzMotionEngine.js';
 
 interface SidebarBangbooPatrolProps {
   collapsed?: boolean;
@@ -378,18 +383,96 @@ const AmillionSprite: React.FC<{ excited: boolean; walkPhase: number }> = ({
   );
 };
 
+const BANGBOO_PITCH: Record<BangbooId, number> = {
+  eous: 1.0,
+  safety: 0.85,
+  amillion: 1.22
+};
+
 /**
  * Interactive 3-Bangboo Patrol Bay pinned at the bottom of the Sidebar navigation region:
  * - Eous (01), Safety (Belobog), and Amillion (Cunning Hares) walk left-right independently
- * - Clicking any Bangboo triggers its unique ZZZ celebration animation + "Ehn-na!" speech bubble
+ * - Clicking any Bangboo triggers its unique ZZZ celebration animation + synth chirp + speech bubble
+ * - Interactive mini-actions: RALLY (sync jump + confetti), BOOST (turbo sprint + speed lines), SNACK (battery chase)
  */
 export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
   collapsed = false
 }) => {
   const [agents, setAgents] = useState<BangbooAgentState[]>(() => createInitialBangboos());
   const [lastInteracted, setLastInteracted] = useState<string | null>(null);
+  const [snackX, setSnackX] = useState<number | null>(null);
+  const [squadEnergy, setSquadEnergy] = useState<number>(45);
+  const agentsRef = useRef<BangbooAgentState[]>(agents);
+  const snackXRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number>(0);
+  const bayRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    agentsRef.current = agents;
+  }, [agents]);
+
+  useEffect(() => {
+    snackXRef.current = snackX;
+  }, [snackX]);
+
+  const bumpEnergy = useCallback((delta: number) => {
+    setSquadEnergy((prev) => {
+      const next = Math.min(100, Math.max(0, prev + delta));
+      return next;
+    });
+  }, []);
+
+  const fireBayConfetti = useCallback((count = 24) => {
+    const rect = bayRef.current?.getBoundingClientRect();
+    if (rect) {
+      triggerCelebrationBurst({
+        x: rect.left + rect.width * 0.5,
+        y: rect.top + rect.height * 0.45,
+        count
+      });
+    } else {
+      triggerCelebrationBurst({ count });
+    }
+  }, []);
+
+  const handleRally = useCallback(() => {
+    playUiSound('bangboo', { pitchBoost: 1.15 });
+    const next = triggerSquadRally(agentsRef.current, 1.65);
+    agentsRef.current = next;
+    setAgents(next);
+    setLastInteracted('SQUAD RALLY!');
+    bumpEnergy(25);
+    fireBayConfetti(28);
+  }, [bumpEnergy, fireBayConfetti]);
+
+  const handleBoost = useCallback(() => {
+    playUiSound('bangboo', { pitchBoost: 1.3 });
+    const next = triggerSquadBoost(agentsRef.current, 3.8);
+    agentsRef.current = next;
+    setAgents(next);
+    setLastInteracted('TURBO BOOST!');
+    bumpEnergy(20);
+  }, [bumpEnergy]);
+
+  const handleSnack = useCallback(() => {
+    playUiSound('bangboo', { pitchBoost: 0.94 });
+    const dropPos = Math.round(18 + Math.random() * 64);
+    snackXRef.current = dropPos;
+    setSnackX(dropPos);
+    setLastInteracted('SNACK DROP!');
+    bumpEnergy(15);
+  }, [bumpEnergy]);
+
+  // Subscribe to Command Palette Bangboo Squad commands
+  useEffect(() => {
+    return subscribeBangbooCommands((cmd) => {
+      if (cmd === 'rally') handleRally();
+      else if (cmd === 'boost') handleBoost();
+      else if (cmd === 'snack') handleSnack();
+    });
+  }, [handleRally, handleBoost, handleSnack]);
+
+  // Patrol animation loop (supports normal patrol + snack chase + boost sprint)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -402,7 +485,26 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
         : 0.016;
       lastFrameRef.current = now;
 
-      setAgents((prev) => stepBangbooPatrol(prev, dt, { min: 13, max: 87 }));
+      const { agents: nextAgents, eatenBy } = stepBangbooPatrolWithSnack(
+        agentsRef.current,
+        snackXRef.current,
+        dt,
+        { min: 13, max: 87 }
+      );
+      agentsRef.current = nextAgents;
+      setAgents(nextAgents);
+
+      if (eatenBy) {
+        snackXRef.current = null;
+        setSnackX(null);
+        const winnerName =
+          eatenBy === 'eous' ? 'Eous' : eatenBy === 'safety' ? 'Safety' : 'Amillion';
+        setLastInteracted(`${winnerName} WON!`);
+        playUiSound('bangboo', { pitchBoost: BANGBOO_PITCH[eatenBy] * 1.1 });
+        bumpEnergy(20);
+        fireBayConfetti(20);
+      }
+
       rafId = requestAnimationFrame(loop);
     };
 
@@ -411,12 +513,19 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
       cancelAnimationFrame(rafId);
       lastFrameRef.current = 0;
     };
-  }, []);
+  }, [bumpEnergy, fireBayConfetti]);
 
   const handleClickBangboo = (id: BangbooId, name: string) => {
-    setAgents((prev) => triggerBangbooReaction(prev, id, 1.45));
-    setLastInteracted(name);
+    playUiSound('bangboo', { pitchBoost: BANGBOO_PITCH[id] });
+    const next = triggerBangbooReaction(agentsRef.current, id, 1.45);
+    agentsRef.current = next;
+    setAgents(next);
+    setLastInteracted(`${name}!`);
+    bumpEnergy(12);
   };
+
+  const anyBoosted = agents.some((a) => (a.boostTimer || 0) > 0);
+  const isMaxEnergy = squadEnergy >= 100;
 
   // Compact single-Bangboo interactive slot when sidebar is collapsed
   if (collapsed) {
@@ -432,7 +541,7 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
                 initial={{ opacity: 0, y: 6, scale: 0.7 }}
                 animate={{ opacity: 1, y: -4, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.8 }}
-                className="pointer-events-none absolute -top-6 z-30 whitespace-nowrap bg-[#D8FF00] text-[#0E0E11] font-display text-[9px] font-black px-1.5 py-0.5 border border-[#0E0E11] shadow-[2px_2px_0_#000]"
+                className="pointer-events-none absolute -top-6 z-30 whitespace-nowrap bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt font-display text-[9px] font-black px-1.5 py-0.5 border border-[#0E0E11] shadow-[2px_2px_0_#000]"
               >
                 {eous.activeQuote}
               </motion.span>
@@ -440,6 +549,7 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
           </AnimatePresence>
           <motion.button
             type="button"
+            data-zzz-custom-sound="true"
             onClick={() => handleClickBangboo('eous', 'Eous')}
             aria-label="Interact with Eous Bangboo"
             title="Click Eous (01)!"
@@ -457,7 +567,7 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
   }
 
   return (
-    <div className="mt-auto pt-4 shrink-0" data-testid="zzz-bangboo-patrol">
+    <div ref={bayRef} className="mt-auto pt-4 shrink-0" data-testid="zzz-bangboo-patrol">
       {/* ZZZ Chamfered Bangboo Patrol Deck */}
       <div className="relative">
         <div
@@ -466,24 +576,48 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
         />
         <div className="relative z-10 zzz-chamfer-sm p-[1.5px] bg-[#2D2D3A] dark:bg-[#343445]">
           <div className="zzz-chamfer-sm relative bg-[#EFEFE8] dark:bg-[#101016] overflow-hidden">
-            {/* Top Mini Hazard Strip & Label */}
-            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[#D4D4CC] dark:border-[#242430] bg-[#E5E5DC] dark:bg-[#171720]">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
-                  <span className="w-2 h-2.5 -skew-x-[22deg] bg-[#D8FF00] border border-[#0E0E11]" />
-                  <span className="w-2 h-2.5 -skew-x-[22deg] bg-[#FF5A1F] border border-[#0E0E11]" />
-                </span>
-                <span className="font-display text-[10px] font-black tracking-wider uppercase text-[#0E0E11] dark:text-[#D8FF00] truncate">
-                  BANGBOO BAY
+            {/* Top Mini Hazard Strip, Title & Squad Mood Gauge */}
+            <div className="px-2.5 py-1.5 border-b border-[#D4D4CC] dark:border-[#242430] bg-[#E5E5DC] dark:bg-[#171720] space-y-1">
+              <div className="flex items-center justify-between gap-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                    <span className="w-2 h-2.5 -skew-x-[22deg] bg-[#D8FF00] border border-[#0E0E11]" />
+                    <span className="w-2 h-2.5 -skew-x-[22deg] bg-[#FF5A1F] border border-[#0E0E11]" />
+                  </span>
+                  <span className="font-display text-[10px] font-black tracking-wider uppercase text-[#0E0E11] dark:text-[#D8FF00] truncate">
+                    BANGBOO BAY
+                  </span>
+                </div>
+                <span className="font-mono text-[9px] font-black text-[#EA4A12] dark:text-[#D8FF00] shrink-0 truncate max-w-[92px]">
+                  {lastInteracted || 'CLICK US'}
                 </span>
               </div>
-              <span className="font-mono text-[9px] font-bold text-[#52525E] dark:text-[#8E8E9E] shrink-0">
-                {lastInteracted ? `${lastInteracted}!` : 'CLICK US'}
-              </span>
+
+              {/* Squad Energy / Hype Gauge */}
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-[8px] font-bold uppercase text-[#52525E] dark:text-[#8E8E9E] shrink-0">
+                  {isMaxEnergy ? 'MAX' : 'SYNC'}
+                </span>
+                <div className="flex-1 h-1.5 -skew-x-[18deg] bg-[#CFCFC5] dark:bg-[#232330] overflow-hidden border border-[#1C1C22]/25 dark:border-[#323244]">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      isMaxEnergy
+                        ? 'bg-[#FF5A1F]'
+                        : anyBoosted
+                        ? 'bg-[#D8FF00]'
+                        : 'bg-[#22C55E]'
+                    }`}
+                    style={{ width: `${squadEnergy}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[8px] font-black tabular-nums text-[#0E0E11] dark:text-[#D4D4DC] w-6 text-right shrink-0">
+                  {squadEnergy}%
+                </span>
+              </div>
             </div>
 
             {/* Interactive Patrol Runway */}
-            <div className="relative h-[116px] w-full overflow-hidden">
+            <div className="relative h-[112px] w-full overflow-hidden">
               {/* Subtle CRT Scanlines & Halftone Atmosphere */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 zzz-crt-scanlines opacity-40" />
               <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-24 h-16 zzz-halftone-corner opacity-40" />
@@ -493,21 +627,44 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-0 inset-x-0 h-[18px] bg-[#E2E2D8] dark:bg-[#181822] border-t border-dashed border-[#B8B8AE] dark:border-[#2E2E3E]"
               >
-                <div className="h-full w-full flex items-center justify-between px-3 opacity-45 font-mono text-[8px] text-[#52525E] dark:text-[#8E8E9E]">
+                <div className="h-full w-full flex items-center justify-between px-3 opacity-55 font-mono text-[8px] text-[#52525E] dark:text-[#8E8E9E]">
                   <span>01</span>
-                  <span>── HDD PATROL ──</span>
+                  <span>{anyBoosted ? '⚡ TURBO PATROL ⚡' : '── HDD PATROL ──'}</span>
                   <span>03</span>
                 </div>
               </div>
 
+              {/* Dropped Volt Energy Battery Snack */}
+              <AnimatePresence>
+                {snackX !== null && (
+                  <motion.div
+                    key={`snack-${snackX}`}
+                    initial={{ opacity: 0, y: -42, scale: 0.7 }}
+                    animate={{ opacity: 1, y: 0, scale: [1, 1.12, 1] }}
+                    exit={{ opacity: 0, scale: 1.4 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                    style={{ left: `${snackX}%` }}
+                    data-testid="bangboo-snack-item"
+                    className="pointer-events-none absolute bottom-[16px] -translate-x-1/2 z-25 flex flex-col items-center"
+                  >
+                    <div className="w-5 h-6 zzz-chamfer-sm bg-[#D8FF00] border-2 border-[#0E0E11] shadow-[2px_2px_0_#000] flex items-center justify-center">
+                      <span className="text-[10px] font-black leading-none text-[#0E0E11]">⚡</span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               {/* 3 Patrolling Interactive Bangboos */}
               {agents.map((agent) => {
                 const isExcited = agent.reactTimer > 0;
-                const isPaused = agent.pauseTimer > 0;
+                const isBoosted = (agent.boostTimer || 0) > 0;
+                const isPaused = agent.pauseTimer > 0 && !isBoosted;
                 const waddleY =
-                  isExcited || isPaused ? 0 : Math.abs(Math.sin(agent.walkPhase)) * -3.5;
+                  isExcited || isPaused
+                    ? 0
+                    : Math.abs(Math.sin(agent.walkPhase)) * (isBoosted ? -5 : -3.5);
                 const waddleRot =
-                  isExcited || isPaused ? 0 : Math.sin(agent.walkPhase) * 4;
+                  isExcited || isPaused ? 0 : Math.sin(agent.walkPhase) * (isBoosted ? 6 : 4);
 
                 // Unique per-Bangboo click celebration motion
                 const reactionMotion = !isExcited
@@ -520,7 +677,7 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
 
                 const bubbleClass =
                   agent.id === 'eous'
-                    ? 'bg-[#D8FF00] text-[#0E0E11] border-[#0E0E11]'
+                    ? 'bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt border-[#0E0E11]'
                     : agent.id === 'safety'
                     ? 'bg-[#FF5A1F] text-[#0E0E11] border-[#0E0E11]'
                     : 'bg-[#EC4899] text-white border-[#0E0E11]';
@@ -541,7 +698,7 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
                     }}
                     className="absolute bottom-[10px] -translate-x-1/2"
                   >
-                    {/* Ehn-na! Speech Bubble on Click */}
+                    {/* Ehn-na! Speech Bubble on Click / Rally / Snack */}
                     <AnimatePresence>
                       {isExcited && (
                         <motion.div
@@ -556,6 +713,22 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
                         </motion.div>
                       )}
                     </AnimatePresence>
+
+                    {/* Turbo Boost Speed Lines */}
+                    {isBoosted && !isExcited && (
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute top-5 flex flex-col gap-1 ${
+                          agent.dir === 1 ? '-left-4' : '-right-4 scale-x-[-1]'
+                        }`}
+                      >
+                        <span className="zzz-speed-line block w-3.5 h-[2px] bg-[#D8FF00]" />
+                        <span
+                          className="zzz-speed-line block w-2.5 h-[2px] bg-[#FF5A1F]"
+                          style={{ animationDelay: '120ms' }}
+                        />
+                      </div>
+                    )}
 
                     {/* Mini Burst Sparks Around Clicked Bangboo */}
                     <AnimatePresence>
@@ -579,6 +752,7 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
                     {/* Clickable Bangboo Hitbox */}
                     <motion.button
                       type="button"
+                      data-zzz-custom-sound="true"
                       onClick={() => handleClickBangboo(agent.id, agent.name)}
                       aria-label={`Interact with ${agent.name} Bangboo`}
                       title={`${agent.name} (${agent.tag}) — Click to interact!`}
@@ -615,9 +789,52 @@ export const SidebarBangbooPatrol: React.FC<SidebarBangbooPatrolProps> = ({
                 );
               })}
             </div>
+
+            {/* Interactive Squad Mini-Action Bar (RALLY / BOOST / SNACK) */}
+            <div className="grid grid-cols-3 gap-1 p-1.5 bg-[#E5E5DC] dark:bg-[#171720] border-t border-[#D4D4CC] dark:border-[#242430]">
+              <button
+                type="button"
+                data-testid="bangboo-btn-rally"
+                data-zzz-custom-sound="true"
+                onClick={handleRally}
+                className="zzz-chamfer-sm py-1 px-1.5 text-[9.5px] font-display font-black uppercase tracking-wider bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt hover:bg-[#E5FF4D] border border-[#0E0E11] transition-transform active:scale-95 cursor-pointer"
+                title="Panggil semua Bangboo melompat serempak!"
+              >
+                RALLY
+              </button>
+              <button
+                type="button"
+                data-testid="bangboo-btn-boost"
+                data-zzz-custom-sound="true"
+                onClick={handleBoost}
+                className={`zzz-chamfer-sm py-1 px-1.5 text-[9.5px] font-display font-black uppercase tracking-wider border border-[#0E0E11] transition-transform active:scale-95 cursor-pointer ${
+                  anyBoosted
+                    ? 'bg-[#FF5A1F] text-[#0E0E11]'
+                    : 'bg-white dark:bg-[#232332] text-[#0E0E11] dark:text-[#F4F4F6] hover:bg-[#FF5A1F] hover:text-[#0E0E11]'
+                }`}
+                title="Aktifkan mode sprint turbo!"
+              >
+                BOOST
+              </button>
+              <button
+                type="button"
+                data-testid="bangboo-btn-snack"
+                data-zzz-custom-sound="true"
+                onClick={handleSnack}
+                className={`zzz-chamfer-sm py-1 px-1.5 text-[9.5px] font-display font-black uppercase tracking-wider border border-[#0E0E11] transition-transform active:scale-95 cursor-pointer ${
+                  snackX !== null
+                    ? 'bg-[#22C55E] text-[#0E0E11]'
+                    : 'bg-white dark:bg-[#232332] text-[#0E0E11] dark:text-[#F4F4F6] hover:bg-[#22C55E] hover:text-[#0E0E11]'
+                }`}
+                title="Lempar baterai energi untuk dikejar!"
+              >
+                SNACK
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 };
+

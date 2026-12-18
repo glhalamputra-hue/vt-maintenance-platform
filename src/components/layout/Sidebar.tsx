@@ -30,7 +30,9 @@ import {
   SlidersHorizontal,
   Volume2,
   VolumeX,
-  MousePointer2
+  MousePointer2,
+  Briefcase,
+  Sparkles
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext.js';
@@ -85,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user, logout } = useAuth();
   const { openLogoModal } = useLogo();
-  const { isDark, toggleTheme } = useTheme();
+  const { skin, isProfessional, isZzz, capabilities, setSkin, isDark, toggleTheme } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [cursorOn, setCursorOn] = useState<boolean>(() => isCustomCursorEnabled());
@@ -137,12 +139,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
   }, [settingsOpen]);
 
-  const borderClass = 'border-[#D4D4CC] dark:border-[#2A2A35]';
-  const primaryTextClass = 'text-[#0E0E11] dark:text-[#F4F4F6]';
-  const mutedTextClass = 'text-[#52525E] dark:text-[#9A9AA8]';
-  const subtleBgClass = 'bg-[#F2F2ED] dark:bg-[#0E0E11]';
-  const inactiveNavClass =
-    'text-[#3F3F4A] dark:text-[#B4B4C2] hover:bg-[#EAEAE2] dark:hover:bg-[#1E1E26] hover:text-[#0E0E11] dark:hover:text-[#F4F4F6]';
+  const borderClass = isProfessional
+    ? 'border-slate-200 dark:border-slate-800'
+    : 'border-[#D4D4CC] dark:border-[#2A2A35]';
+  const primaryTextClass = isProfessional
+    ? 'text-[#0F172A] dark:text-[#F8FAFC]'
+    : 'text-[#0E0E11] dark:text-[#F4F4F6]';
+  const mutedTextClass = isProfessional
+    ? 'text-slate-500 dark:text-slate-400'
+    : 'text-[#52525E] dark:text-[#9A9AA8]';
+  const subtleBgClass = isProfessional
+    ? 'bg-slate-50 dark:bg-slate-900/70'
+    : 'bg-[#F2F2ED] dark:bg-[#0E0E11]';
+  const inactiveNavClass = isProfessional
+    ? 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
+    : 'text-[#3F3F4A] dark:text-[#B4B4C2] hover:bg-[#EAEAE2] dark:hover:bg-[#1E1E26] hover:text-[#0E0E11] dark:hover:text-[#F4F4F6]';
 
   const handleNav = (view: string) => {
     setSettingsOpen(false);
@@ -162,6 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
     badgeColor?: string;
+    proBadgeColor?: string;
   }
 
   const rawCallCenterItems: NavItem[] = [
@@ -172,7 +184,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Active Reports',
       icon: AlertCircle,
       badge: openTicketCount,
-      badgeColor: 'bg-[#FF5A1F] text-[#0E0E11]'
+      badgeColor: 'bg-[#FF5A1F] text-[#0E0E11]',
+      proBadgeColor: 'bg-amber-500 text-white'
     },
     {
       id: 'close-status',
@@ -184,7 +197,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           : user?.role === 'Admin' && pendingApprovalCount > 0
           ? pendingApprovalCount
           : undefined,
-      badgeColor: 'bg-[#F59E0B] text-[#0E0E11]'
+      badgeColor: 'bg-[#F59E0B] text-[#0E0E11]',
+      proBadgeColor: 'bg-amber-500 text-white'
     },
     { id: 'all-reports', label: 'All Reports', icon: FileSpreadsheet }
   ];
@@ -209,7 +223,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         isPrivileged && pendingCategorizationCount > 0
           ? pendingCategorizationCount
           : undefined,
-      badgeColor: 'bg-[#F59E0B] text-[#0E0E11]'
+      badgeColor: 'bg-[#F59E0B] text-[#0E0E11]',
+      proBadgeColor: 'bg-amber-500 text-white'
     }
   ];
 
@@ -222,7 +237,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Penalties & Actions',
       icon: Scale,
       badge: openVendorKpiActionsCount > 0 ? openVendorKpiActionsCount : undefined,
-      badgeColor: 'bg-[#FF5A1F] text-[#0E0E11]'
+      badgeColor: 'bg-[#FF5A1F] text-[#0E0E11]',
+      proBadgeColor: 'bg-rose-500 text-white'
     },
     ...(isPrivileged
       ? [{ id: 'vendor-kpi-config', label: 'Input & Contract Config', icon: SlidersHorizontal }]
@@ -241,7 +257,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         isPrivileged && pendingPmApprovalCount > 0
           ? pendingPmApprovalCount
           : undefined,
-      badgeColor: 'bg-[#F59E0B] text-[#0E0E11]'
+      badgeColor: 'bg-[#F59E0B] text-[#0E0E11]',
+      proBadgeColor: 'bg-amber-500 text-white'
     }
   ];
 
@@ -303,24 +320,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
+            className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
             onClick={onCloseMobile}
           />
         )}
       </AnimatePresence>
 
-      {/* ZZZ Neo-Brutalist Sidebar Container */}
+      {/* Adaptive Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 bg-white dark:bg-[#141419] ${primaryTextClass} border-r-2 ${borderClass} flex flex-col transition-all duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 ${
+          isProfessional
+            ? `bg-white dark:bg-[#0F172A] ${primaryTextClass} border-r ${borderClass}`
+            : `bg-white dark:bg-[#141419] ${primaryTextClass} border-r-2 ${borderClass}`
+        } flex flex-col transition-all duration-200 ease-in-out lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0 w-[252px]' : '-translate-x-full'
         } ${collapsed ? 'lg:w-[76px]' : 'lg:w-[252px]'}`}
       >
-        {/* Thin ZZZ Top Accent Stripe */}
-        <div className="h-1 w-full zzz-hazard-stripe shrink-0" />
+        {/* Top Accent Stripe (ZZZ Only) */}
+        {isZzz && <div className="h-1 w-full zzz-hazard-stripe shrink-0" />}
 
         {/* Header with Logo */}
         <div
-          className={`h-[72px] px-3 border-b-2 ${borderClass} flex items-center shrink-0 ${
+          className={`h-[72px] px-3 ${isProfessional ? 'border-b' : 'border-b-2'} ${borderClass} flex items-center shrink-0 ${
             collapsed ? 'justify-center' : 'justify-between px-4'
           }`}
         >
@@ -342,8 +363,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           />
         </div>
 
-        {/* Module Switcher — ZZZ Volt Lime Active Block */}
-        <div className={`px-3 pt-3 pb-3 border-b-2 ${borderClass}`}>
+        {/* Module Switcher */}
+        <div className={`px-3 pt-3 pb-3 ${isProfessional ? 'border-b' : 'border-b-2'} ${borderClass}`}>
           {collapsed ? (
             <div className="flex flex-col gap-1.5 items-center">
               {moduleButtons.map((mod) => {
@@ -352,12 +373,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <motion.button
                     key={mod.id}
                     type="button"
-                    whileHover={{ scale: 1.06 }}
-                    whileTap={{ scale: 0.94 }}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => handleModuleSwitch(mod.id)}
                     title={mod.title}
-                    className={`w-10 h-9 rounded-[8px] flex items-center justify-center transition-colors cursor-pointer relative border ${
-                      mod.active
+                    className={`w-10 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer relative border ${
+                      isProfessional
+                        ? mod.active
+                          ? 'text-white border-[#0F766E] dark:border-[#14B8A6]'
+                          : `${subtleBgClass} ${mutedTextClass} border-transparent hover:border-slate-300 dark:hover:border-slate-700 hover:text-[#0F766E] dark:hover:text-[#2DD4BF]`
+                        : mod.active
                         ? 'zzz-ink-on-volt border-[#0E0E11]'
                         : `${subtleBgClass} ${mutedTextClass} border-transparent hover:border-[#D8FF00]/60 hover:text-[#0E0E11] dark:hover:text-[#D8FF00]`
                     }`}
@@ -366,7 +391,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <motion.span
                         layoutId="vt-sidebar-module-pill-collapsed"
                         transition={SPRING_SNAPPY}
-                        className="absolute inset-0 rounded-[7px] bg-[#D8FF00] pointer-events-none"
+                        className={`absolute inset-0 rounded-[7px] pointer-events-none ${
+                          isProfessional ? 'bg-[#0F766E] dark:bg-[#0D9488]' : 'bg-[#D8FF00]'
+                        }`}
                       />
                     )}
                     <ModIcon className="w-4 h-4 stroke-[2.2] relative z-10" />
@@ -375,27 +402,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
               })}
             </div>
           ) : (
-            <div className={`grid grid-cols-2 gap-1.5 p-1.5 ${subtleBgClass} border-2 ${borderClass} zzz-chamfer-sm`}>
+            <div
+              className={`grid grid-cols-2 gap-1 p-1.5 ${
+                isProfessional
+                  ? `bg-slate-100/85 dark:bg-slate-900 border ${borderClass} rounded-xl`
+                  : `${subtleBgClass} border-2 ${borderClass} zzz-chamfer-sm`
+              }`}
+            >
               {moduleButtons.map((mod) => {
                 const ModIcon = mod.icon;
                 return (
                   <motion.button
                     key={mod.id}
                     type="button"
-                    whileTap={{ scale: 0.96 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => handleModuleSwitch(mod.id)}
                     title={mod.title}
-                    className={`flex items-center justify-start gap-1 py-2 px-1.5 zzz-chamfer-sm text-[10.5px] font-display font-extrabold tracking-tight transition-colors cursor-pointer relative ${
-                      mod.active
-                        ? 'zzz-ink-on-volt'
-                        : `${mutedTextClass} hover:text-[#0E0E11] dark:hover:text-[#F4F4F6] hover:bg-white/60 dark:hover:bg-[#1E1E26]`
+                    className={`flex items-center justify-start gap-1.5 py-2 px-2 text-[11px] transition-colors cursor-pointer relative ${
+                      isProfessional
+                        ? `rounded-lg font-semibold ${
+                            mod.active
+                              ? 'text-white'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800/80'
+                          }`
+                        : `zzz-chamfer-sm font-display font-extrabold tracking-tight ${
+                            mod.active
+                              ? 'zzz-ink-on-volt'
+                              : `${mutedTextClass} hover:text-[#0E0E11] dark:hover:text-[#F4F4F6] hover:bg-white/60 dark:hover:bg-[#1E1E26]`
+                          }`
                     }`}
                   >
                     {mod.active && (
                       <motion.span
                         layoutId="vt-sidebar-module-pill"
                         transition={SPRING_SNAPPY}
-                        className="absolute inset-0 zzz-arcade-btn bg-[#D8FF00] pointer-events-none"
+                        className={`absolute inset-0 pointer-events-none ${
+                          isProfessional
+                            ? 'rounded-lg bg-[#0F766E] dark:bg-[#0D9488] shadow-xs'
+                            : 'zzz-arcade-btn bg-[#D8FF00]'
+                        }`}
                       />
                     )}
                     <ModIcon className="w-3.5 h-3.5 shrink-0 stroke-[2.2] relative z-10" />
@@ -407,11 +452,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* Scrollable Navigation Menu + Bottom Bangboo Patrol Zone */}
+        {/* Scrollable Navigation Menu (+ Bottom Bangboo Patrol Zone in ZZZ Skin Only) */}
         <div className="flex-1 overflow-y-auto px-3 py-3 flex flex-col">
           <div>
             {!collapsed && (
-              <div className={`text-[11px] font-mono font-bold ${mutedTextClass} tracking-wide px-2 mb-2.5 flex items-center justify-between gap-2`}>
+              <div
+                className={`text-[11px] font-mono font-semibold ${mutedTextClass} tracking-wider px-2 mb-2 flex items-center justify-between gap-2`}
+              >
                 <span className="truncate uppercase">
                   {isPartModule
                     ? 'Part Replacement'
@@ -423,7 +470,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     ? 'Vendor Performance'
                     : 'Monitoring'}
                 </span>
-                <span className="zzz-hazard-stripe w-8 h-2 shrink-0 border border-[#0E0E11]" aria-hidden="true" />
+                {isZzz && (
+                  <span
+                    className="zzz-hazard-stripe w-8 h-2 shrink-0 border border-[#0E0E11]"
+                    aria-hidden="true"
+                  />
+                )}
               </div>
             )}
             <motion.nav
@@ -431,7 +483,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
               transition={SPRING_SNAPPY}
-              className="space-y-1.5"
+              className="space-y-1"
             >
               {activeNavItems.map((item) => {
                 const Icon = item.icon;
@@ -444,41 +496,75 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     type="button"
                     whileHover={{ x: collapsed ? 0 : 2 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileTap={{ scale: 0.98 }}
                     transition={SPRING_SNAPPY}
                     onClick={() => handleNav(item.id)}
                     title={collapsed ? item.label : undefined}
-                    className={`w-full flex items-center zzz-chamfer-sm text-[13px] transition-colors cursor-pointer relative ${
+                    className={`w-full flex items-center text-[13px] transition-colors cursor-pointer relative ${
                       collapsed ? 'justify-center p-2' : 'justify-between px-3 py-2.5'
-                    } ${isActive ? 'zzz-ink-on-volt font-display font-black' : `font-medium ${inactiveNavClass}`}`}
+                    } ${
+                      isProfessional
+                        ? `rounded-lg ${
+                            isActive
+                              ? 'text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                              : `font-medium ${inactiveNavClass}`
+                          }`
+                        : `zzz-chamfer-sm ${
+                            isActive
+                              ? 'zzz-ink-on-volt font-display font-black'
+                              : `font-medium ${inactiveNavClass}`
+                          }`
+                    }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId={`vt-sidebar-nav-active-${activeModule}`}
                         transition={SPRING_SNAPPY}
-                        className="absolute inset-0 zzz-arcade-btn bg-[#D8FF00] pointer-events-none"
+                        className={`absolute inset-0 pointer-events-none ${
+                          isProfessional
+                            ? 'rounded-lg bg-[#F0FDFA] dark:bg-[#0F766E]/20 border border-[#99F6E4]/80 dark:border-[#14B8A6]/35'
+                            : 'zzz-arcade-btn bg-[#D8FF00]'
+                        }`}
                       />
                     )}
                     <div className="flex items-center gap-2.5 min-w-0 relative z-10">
                       <Icon
-                        className={`w-4 h-4 shrink-0 stroke-[2.2] ${
-                          isActive ? 'text-[#0E0E11]' : mutedTextClass
+                        className={`w-4 h-4 shrink-0 stroke-[2.1] ${
+                          isProfessional
+                            ? isActive
+                              ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                              : mutedTextClass
+                            : isActive
+                            ? 'text-[#0E0E11]'
+                            : mutedTextClass
                         }`}
                       />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </div>
                     {!collapsed && typeof item.badge === 'number' && item.badge > 0 && (
-                      <span
-                        className={`relative z-10 -skew-x-12 inline-flex items-center justify-center px-1.5 py-0.5 shrink-0 ${
-                          isActive
-                            ? 'bg-[#0E0E11] zzz-volt-on-ink'
-                            : item.badgeColor || 'bg-[#FF5A1F] text-[#0E0E11]'
-                        }`}
-                      >
-                        <span className="skew-x-12 text-[10px] font-mono font-black tabular-nums leading-none">
+                      isProfessional ? (
+                        <span
+                          className={`relative z-10 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums leading-none shrink-0 ${
+                            isActive
+                              ? 'bg-[#0F766E] dark:bg-[#14B8A6] text-white dark:text-[#042F2E]'
+                              : item.proBadgeColor || 'bg-amber-500 text-white'
+                          }`}
+                        >
                           {item.badge}
                         </span>
-                      </span>
+                      ) : (
+                        <span
+                          className={`relative z-10 -skew-x-12 inline-flex items-center justify-center px-1.5 py-0.5 shrink-0 ${
+                            isActive
+                              ? 'bg-[#0E0E11] zzz-volt-on-ink'
+                              : item.badgeColor || 'bg-[#FF5A1F] text-[#0E0E11]'
+                          }`}
+                        >
+                          <span className="skew-x-12 text-[10px] font-mono font-black tabular-nums leading-none">
+                            {item.badge}
+                          </span>
+                        </span>
+                      )
                     )}
                   </motion.button>
                 );
@@ -486,30 +572,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </motion.nav>
           </div>
 
-          <SidebarBangbooPatrol collapsed={collapsed} />
+          {/* Bangboo Patrol Bay — Mounted ONLY in ZZZ Skin */}
+          {capabilities.enableBangbooPatrol && <SidebarBangbooPatrol collapsed={collapsed} />}
         </div>
 
         {/* Bottom Navigation */}
-        <div className={`p-3 border-t-2 ${borderClass} ${subtleBgClass} space-y-2`}>
+        <div
+          className={`p-3 ${isProfessional ? 'border-t' : 'border-t-2'} ${borderClass} ${subtleBgClass} space-y-2`}
+        >
           <div ref={settingsRef} className="relative">
             <AnimatePresence>
               {settingsOpen && (
                 <motion.div
                   key="vt-settings-popover"
-                  initial={{ opacity: 0, scale: 0.94, y: 8 }}
+                  data-testid="settings-popover"
+                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 6 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 6, transition: { duration: 0.14, ease: 'easeIn' } }}
                   transition={SPRING_BOUNCY}
                   style={{ transformOrigin: collapsed ? 'bottom left' : 'bottom center' }}
-                  className={`absolute z-50 bg-white dark:bg-[#16161B] border-2 ${borderClass} rounded-[10px] zzz-shadow overflow-hidden ${
-                    collapsed ? 'left-full bottom-0 ml-2 w-56' : 'bottom-full left-0 right-0 mb-2'
-                  }`}
+                  className={`absolute z-[60] overflow-hidden ${
+                    isProfessional
+                      ? `bg-white dark:bg-[#0F172A] border ${borderClass} rounded-xl shadow-xl`
+                      : `bg-white dark:bg-[#16161B] border-2 ${borderClass} rounded-[10px] zzz-shadow`
+                  } ${collapsed ? 'left-full bottom-0 ml-2 w-60' : 'bottom-full left-0 right-0 mb-2'}`}
                 >
-                  <div className={`px-3 py-2.5 ${subtleBgClass} border-b-2 ${borderClass}`}>
-                    <div className={`text-[12px] font-display font-extrabold ${primaryTextClass} truncate`}>
+                  <div
+                    className={`px-3 py-2.5 ${subtleBgClass} ${
+                      isProfessional ? 'border-b' : 'border-b-2'
+                    } ${borderClass}`}
+                  >
+                    <div
+                      className={`text-[12px] ${
+                        isProfessional ? 'font-bold' : 'font-display font-extrabold'
+                      } ${primaryTextClass} truncate`}
+                    >
                       {user?.name}
                     </div>
-                    <div className="text-[10px] font-mono font-bold text-[#FF5A1F] dark:text-[#D8FF00] truncate">
+                    <div
+                      className={`text-[10px] font-mono font-bold truncate ${
+                        isProfessional
+                          ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                          : 'text-[#FF5A1F] dark:text-[#D8FF00]'
+                      }`}
+                    >
                       {user?.role}
                     </div>
                   </div>
@@ -530,13 +636,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                               onClick={() => handleNav(item.id)}
                               className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[7px] text-[12.5px] font-medium transition-all cursor-pointer ${
                                 isActive
-                                  ? 'bg-[#D8FF00] zzz-ink-on-volt font-bold'
+                                  ? isProfessional
+                                    ? 'bg-[#F0FDFA] dark:bg-[#0F766E]/25 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                                    : 'bg-[#D8FF00] zzz-ink-on-volt font-bold'
                                   : inactiveNavClass
                               }`}
                             >
                               <Icon
                                 className={`w-4 h-4 shrink-0 stroke-[2] ${
-                                  isActive ? 'text-[#0E0E11]' : mutedTextClass
+                                  isActive
+                                    ? isProfessional
+                                      ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                                      : 'text-[#0E0E11]'
+                                    : mutedTextClass
                                 }`}
                               />
                               <span className="truncate">{item.label}</span>
@@ -547,6 +659,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                   )}
 
+                  {/* Skin Tampilan Switcher (Profesional ↔ ZZZ) */}
+                  <div className={`p-2 border-t ${borderClass}`}>
+                    <div className={`text-[10px] font-mono font-bold ${mutedTextClass} px-1.5 pb-1.5`}>
+                      Skin Tampilan
+                    </div>
+                    <div
+                      className={`grid grid-cols-2 gap-1 p-1 rounded-lg ${
+                        isProfessional
+                          ? 'bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+                          : 'bg-[#F2F2ED] dark:bg-[#0E0E11] border border-[#D4D4CC] dark:border-[#2A2A35]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        data-testid="skin-btn-professional"
+                        aria-pressed={skin === 'professional'}
+                        onClick={() => setSkin('professional')}
+                        className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                          skin === 'professional'
+                            ? 'bg-[#0F766E] text-white shadow-xs'
+                            : `${mutedTextClass} hover:text-[#0F172A] dark:hover:text-white`
+                        }`}
+                      >
+                        <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                        <span>Profesional</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="skin-btn-zzz"
+                        aria-pressed={skin === 'zzz'}
+                        onClick={() => setSkin('zzz')}
+                        className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                          skin === 'zzz'
+                            ? 'bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt shadow-xs'
+                            : `${mutedTextClass} hover:text-[#0F172A] dark:hover:text-white`
+                        }`}
+                      >
+                        <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                        <span>ZZZ</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Appearance: Light/Dark Mode & Logo */}
                   <div className={`p-1.5 border-t ${borderClass}`}>
                     <div className={`text-[10px] font-mono font-bold ${mutedTextClass} px-2.5 pt-1 pb-1.5`}>
                       Appearance
@@ -554,15 +710,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="space-y-0.5">
                       <button
                         type="button"
+                        data-testid="settings-theme-toggle"
                         onClick={toggleTheme}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[7px] text-[12.5px] font-medium transition-all cursor-pointer ${inactiveNavClass}`}
                       >
                         {isDark ? (
-                          <Sun className="w-4 h-4 text-[#D8FF00] stroke-[2]" />
+                          <Sun
+                            className={`w-4 h-4 stroke-[2] ${
+                              isProfessional ? 'text-amber-400' : 'text-[#D8FF00]'
+                            }`}
+                          />
                         ) : (
-                          <Moon className="w-4 h-4 text-[#FF5A1F] stroke-[2]" />
+                          <Moon
+                            className={`w-4 h-4 stroke-[2] ${
+                              isProfessional ? 'text-[#0F766E]' : 'text-[#FF5A1F]'
+                            }`}
+                          />
                         )}
-                        <span className="truncate">{isDark ? 'ZZZ Light Mode' : 'ZZZ Dark Mode'}</span>
+                        <span className="truncate">
+                          {isProfessional
+                            ? isDark
+                              ? 'Light Mode'
+                              : 'Dark Mode'
+                            : isDark
+                            ? 'ZZZ Light Mode'
+                            : 'ZZZ Dark Mode'}
+                        </span>
                       </button>
 
                       {isPrivileged && (
@@ -581,6 +754,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </div>
                   </div>
 
+                  {/* Feedback & Effects */}
                   <div className={`p-1.5 border-t ${borderClass}`}>
                     <div className={`text-[10px] font-mono font-bold ${mutedTextClass} px-2.5 pt-1 pb-1.5`}>
                       Feedback &amp; Effects
@@ -593,34 +767,54 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           {soundOn ? (
-                            <Volume2 className="w-4 h-4 shrink-0 stroke-[2] text-[#16A34A] dark:text-[#22C55E]" />
+                            <Volume2
+                              className={`w-4 h-4 shrink-0 stroke-[2] ${
+                                isProfessional
+                                  ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                                  : 'text-[#16A34A] dark:text-[#22C55E]'
+                              }`}
+                            />
                           ) : (
                             <VolumeX className={`w-4 h-4 shrink-0 stroke-[2] ${mutedTextClass}`} />
                           )}
                           <span className="truncate">Suara Simpan</span>
                         </span>
-                        <span className={`text-[10px] font-mono font-bold shrink-0 ${soundOn ? 'text-[#16A34A] dark:text-[#22C55E]' : mutedTextClass}`}>
+                        <span
+                          className={`text-[10px] font-mono font-bold shrink-0 ${
+                            soundOn
+                              ? isProfessional
+                                ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                                : 'text-[#16A34A] dark:text-[#22C55E]'
+                              : mutedTextClass
+                          }`}
+                        >
                           {soundOn ? 'ON' : 'OFF'}
                         </span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={handleToggleCursor}
-                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[7px] text-[12.5px] font-medium transition-all cursor-pointer ${inactiveNavClass}`}
-                      >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <MousePointer2
-                            className={`w-4 h-4 shrink-0 stroke-[2] ${
+                      {isZzz && (
+                        <button
+                          type="button"
+                          onClick={handleToggleCursor}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[7px] text-[12.5px] font-medium transition-all cursor-pointer ${inactiveNavClass}`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <MousePointer2
+                              className={`w-4 h-4 shrink-0 stroke-[2] ${
+                                cursorOn ? 'text-[#EA4A12] dark:text-[#D8FF00]' : mutedTextClass
+                              }`}
+                            />
+                            <span className="truncate">Efek Kursor</span>
+                          </span>
+                          <span
+                            className={`text-[10px] font-mono font-bold shrink-0 ${
                               cursorOn ? 'text-[#EA4A12] dark:text-[#D8FF00]' : mutedTextClass
                             }`}
-                          />
-                          <span className="truncate">Efek Kursor</span>
-                        </span>
-                        <span className={`text-[10px] font-mono font-bold shrink-0 ${cursorOn ? 'text-[#EA4A12] dark:text-[#D8FF00]' : mutedTextClass}`}>
-                          {cursorOn ? 'ON' : 'OFF'}
-                        </span>
-                      </button>
+                          >
+                            {cursorOn ? 'ON' : 'OFF'}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -629,19 +823,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <button
               type="button"
+              data-testid="sidebar-settings-btn"
               onClick={() => setSettingsOpen((prev) => !prev)}
               title={collapsed ? 'Settings' : undefined}
-              className={`zzz-press w-full flex items-center rounded-[8px] text-xs font-display font-bold border-2 cursor-pointer ${
+              className={`w-full flex items-center text-xs cursor-pointer transition-all ${
                 collapsed ? 'justify-center p-2' : 'justify-start gap-2 py-2 px-3'
               } ${
-                isAdminViewActive || settingsOpen
-                  ? 'bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt border-[#0E0E11] shadow-[2px_2px_0px_#000000]'
-                  : `${primaryTextClass} bg-white dark:bg-[#18181F] ${borderClass} hover:border-[#D8FF00]`
+                isProfessional
+                  ? `rounded-lg font-semibold border ${
+                      isAdminViewActive || settingsOpen
+                        ? 'bg-[#0F766E] dark:bg-[#0D9488] text-white border-[#0F766E] shadow-xs'
+                        : `${primaryTextClass} bg-white dark:bg-slate-900 ${borderClass} hover:border-[#0F766E]/60 dark:hover:border-[#14B8A6]/60`
+                    }`
+                  : `zzz-press rounded-[8px] font-display font-bold border-2 ${
+                      isAdminViewActive || settingsOpen
+                        ? 'bg-[#D8FF00] text-[#0E0E11] zzz-ink-on-volt border-[#0E0E11] shadow-[2px_2px_0px_#000000]'
+                        : `${primaryTextClass} bg-white dark:bg-[#18181F] ${borderClass} hover:border-[#D8FF00]`
+                    }`
               }`}
             >
               <Settings
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  isAdminViewActive || settingsOpen ? 'text-[#0E0E11]' : 'text-[#FF5A1F] dark:text-[#D8FF00]'
+                  isProfessional
+                    ? isAdminViewActive || settingsOpen
+                      ? 'text-white'
+                      : 'text-[#0F766E] dark:text-[#2DD4BF]'
+                    : isAdminViewActive || settingsOpen
+                    ? 'text-[#0E0E11]'
+                    : 'text-[#FF5A1F] dark:text-[#D8FF00]'
                 }`}
               />
               {!collapsed && (
@@ -661,8 +870,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={logout}
             title={collapsed ? 'Sign Out' : undefined}
-            className={`zzz-press w-full flex items-center rounded-[8px] text-xs font-display font-bold ${mutedTextClass} hover:text-[#FB7185] hover:border-[#F43F5E] border-2 ${borderClass} bg-white dark:bg-[#18181F] cursor-pointer ${
+            className={`w-full flex items-center text-xs cursor-pointer transition-all ${
               collapsed ? 'justify-center p-2' : 'justify-start gap-2 py-2 px-3'
+            } ${
+              isProfessional
+                ? `rounded-lg font-semibold ${mutedTextClass} hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-500/50 border ${borderClass} bg-white dark:bg-slate-900`
+                : `zzz-press rounded-[8px] font-display font-bold ${mutedTextClass} hover:text-[#FB7185] hover:border-[#F43F5E] border-2 ${borderClass} bg-white dark:bg-[#18181F]`
             }`}
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />

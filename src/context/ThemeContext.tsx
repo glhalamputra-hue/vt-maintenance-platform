@@ -1,68 +1,126 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-
-type Theme = 'light' | 'dark';
+import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import {
+  AppSkin,
+  PerSkinThemeMap,
+  SKIN_STORAGE_KEY,
+  SkinCapabilities,
+  ThemeMode,
+  getSkinCapabilities,
+  getThemeStorageKey,
+  readInitialSkinAndThemes,
+  setThemeForActiveSkin,
+  toggleThemeForActiveSkin
+} from '../utils/skinTheme.js';
+import { setUiAudioSkinGate } from '../utils/soundEffects.js';
 
 interface ThemeContextType {
-  theme: Theme;
+  skin: AppSkin;
+  isProfessional: boolean;
+  isZzz: boolean;
+  capabilities: SkinCapabilities;
+  setSkin: (skin: AppSkin) => void;
+  toggleSkin: () => void;
+  theme: ThemeMode;
   isDark: boolean;
   toggleTheme: () => void;
-  setTheme: (theme: Theme) => void;
+  setTheme: (theme: ThemeMode) => void;
 }
 
-const THEME_STORAGE_KEY = 'gi_zzz_theme';
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved === 'dark' || saved === 'light') return saved;
-      } catch {
-        // ignore
-      }
-    }
-    // ZZZ Signature Dark is the default visual theme
-    return 'dark';
-  });
+function applyDocumentSkinAndTheme(targetSkin: AppSkin, targetTheme: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.setAttribute('data-skin', targetSkin);
+  root.classList.remove('skin-professional', 'skin-zzz', 'skin-office');
+  root.classList.add(targetSkin === 'professional' ? 'skin-professional' : 'skin-zzz');
 
-  const applyTheme = (targetTheme: Theme) => {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    root.removeAttribute('data-skin');
-    root.classList.remove('skin-office', 'skin-zzz');
-    if (targetTheme === 'dark') {
-      root.classList.add('dark');
-      root.setAttribute('data-theme', 'dark');
-      root.style.colorScheme = 'dark';
-    } else {
-      root.classList.remove('dark');
-      root.setAttribute('data-theme', 'light');
-      root.style.colorScheme = 'light';
-    }
-  };
+  if (targetSkin === 'professional') {
+    root.classList.remove('vt-cursor-zzz');
+  }
+
+  if (targetTheme === 'dark') {
+    root.classList.add('dark');
+    root.setAttribute('data-theme', 'dark');
+    root.style.colorScheme = 'dark';
+  } else {
+    root.classList.remove('dark');
+    root.setAttribute('data-theme', 'light');
+    root.style.colorScheme = 'light';
+  }
+}
+
+export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const initial = useMemo(() => {
+    const storage = typeof window !== 'undefined' ? window.localStorage : null;
+    return readInitialSkinAndThemes(storage);
+  }, []);
+
+  const [skin, setSkinState] = useState<AppSkin>(initial.skin);
+  const [themesBySkin, setThemesBySkin] = useState<PerSkinThemeMap>(initial.themes);
+
+  const theme = themesBySkin[skin];
+  const capabilities = useMemo(() => getSkinCapabilities(skin), [skin]);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    applyDocumentSkinAndTheme(skin, theme);
+    setUiAudioSkinGate(capabilities.enableZzzUiAudio);
+  }, [skin, theme, capabilities.enableZzzUiAudio]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+  const setSkin = (nextSkin: AppSkin) => {
+    setSkinState(nextSkin);
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, newTheme);
+      localStorage.setItem(SKIN_STORAGE_KEY, nextSkin);
     } catch {
-      // ignore
+      // ignore storage errors
     }
-    applyTheme(newTheme);
+    const nextTheme = themesBySkin[nextSkin];
+    applyDocumentSkinAndTheme(nextSkin, nextTheme);
+    setUiAudioSkinGate(getSkinCapabilities(nextSkin).enableZzzUiAudio);
+  };
+
+  const toggleSkin = () => {
+    setSkin(skin === 'professional' ? 'zzz' : 'professional');
+  };
+
+  const setTheme = (nextTheme: ThemeMode) => {
+    const updated = setThemeForActiveSkin(skin, themesBySkin, nextTheme);
+    setThemesBySkin(updated);
+    try {
+      localStorage.setItem(getThemeStorageKey(skin), nextTheme);
+    } catch {
+      // ignore storage errors
+    }
+    applyDocumentSkinAndTheme(skin, nextTheme);
   };
 
   const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
+    const updated = toggleThemeForActiveSkin(skin, themesBySkin);
+    const nextTheme = updated[skin];
+    setThemesBySkin(updated);
+    try {
+      localStorage.setItem(getThemeStorageKey(skin), nextTheme);
+    } catch {
+      // ignore storage errors
+    }
+    applyDocumentSkinAndTheme(skin, nextTheme);
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, isDark: theme === 'dark', toggleTheme, setTheme }}>
+    <ThemeContext.Provider
+      value={{
+        skin,
+        isProfessional: skin === 'professional',
+        isZzz: skin === 'zzz',
+        capabilities,
+        setSkin,
+        toggleSkin,
+        theme,
+        isDark: theme === 'dark',
+        toggleTheme,
+        setTheme
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

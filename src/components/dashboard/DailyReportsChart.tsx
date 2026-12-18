@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { formatDateShort } from '../../utils/format.js';
 import { AnimatedNumber } from '../common/PlayfulMotion.js';
+import { useTheme } from '../../context/ThemeContext.js';
 
 interface DailyReportsChartProps {
   trendData: Array<{
@@ -18,6 +19,7 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
   loading = false,
   vendorLabel
 }) => {
+  const { isProfessional, isDark } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoveredPoint, setHoveredPoint] = useState<{
     date: string;
@@ -106,6 +108,14 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
   const activeTooltip = hoveredPoint || pinnedPoint;
   const totalReportsCount = data.reduce((sum, d) => sum + (Number(d.total) || 0), 0);
 
+  const gradientId = isProfessional ? 'proChartGradient' : 'zzzChartGradient';
+  const gradientColor = isProfessional
+    ? isDark
+      ? '#14B8A6'
+      : '#0F766E'
+    : '#D8FF00';
+  const activeAccentHex = isProfessional ? '#0D9488' : '#FF5A1F';
+
   return (
     <div className="relative w-full h-full min-h-[280px] flex flex-col justify-between select-none">
       <div
@@ -120,10 +130,10 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
           className="overflow-visible block"
         >
           <defs>
-            <linearGradient id="zzzChartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#D8FF00" stopOpacity="0.26" />
-              <stop offset="65%" stopColor="#D8FF00" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#D8FF00" stopOpacity="0.00" />
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={gradientColor} stopOpacity={isProfessional ? '0.22' : '0.26'} />
+              <stop offset="65%" stopColor={gradientColor} stopOpacity="0.05" />
+              <stop offset="100%" stopColor={gradientColor} stopOpacity="0.00" />
             </linearGradient>
           </defs>
 
@@ -153,17 +163,21 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
             );
           })}
 
-          {fillD && <path d={fillD} fill="url(#zzzChartGradient)" className="vt-area-fade" />}
+          {fillD && <path d={fillD} fill={`url(#${gradientId})`} className="vt-area-fade" />}
 
           {pathD && (
             <path
               d={pathD}
               pathLength={1}
               fill="none"
-              strokeWidth="3"
+              strokeWidth={isProfessional ? '2.5' : '3'}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="vt-line-draw stroke-[#0E0E11] dark:stroke-[#D8FF00]"
+              className={`vt-line-draw ${
+                isProfessional
+                  ? 'stroke-[#0F766E] dark:stroke-[#14B8A6]'
+                  : 'stroke-[#0E0E11] dark:stroke-[#D8FF00]'
+              }`}
             />
           )}
 
@@ -205,10 +219,10 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
                     y1={paddingTop}
                     x2={x}
                     y2={chartHeight - paddingBottom}
-                    stroke="#FF5A1F"
+                    stroke={activeAccentHex}
                     strokeWidth="1.5"
                     strokeDasharray="3 3"
-                    opacity="0.9"
+                    opacity="0.85"
                   />
                 )}
 
@@ -217,7 +231,11 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
                   y={y - (isActive ? 13 : 10)}
                   textAnchor="middle"
                   className={`text-[11px] font-mono font-bold transition-all duration-150 ${
-                    isActive ? 'fill-[#FF5A1F] font-black' : 'fill-[#0F172A]'
+                    isActive
+                      ? isProfessional
+                        ? 'fill-[#0F766E] dark:fill-[#2DD4BF] font-extrabold'
+                        : 'fill-[#FF5A1F] font-black'
+                      : 'fill-[#0F172A]'
                   }`}
                 >
                   {d.total}
@@ -228,8 +246,8 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
                     cx={x}
                     cy={y}
                     r="8"
-                    fill="#FF5A1F"
-                    fillOpacity="0.22"
+                    fill={activeAccentHex}
+                    fillOpacity="0.2"
                     className="vt-ripple-pulse"
                   />
                 )}
@@ -237,11 +255,17 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
                 <circle
                   cx={x}
                   cy={y}
-                  r={isActive ? '5.5' : '4.5'}
+                  r={isActive ? '5.5' : '4'}
                   strokeWidth="2.5"
                   style={{ animationDelay: `${Math.min(i * 25, 360)}ms` }}
                   className={`vt-dot-pop transition-all duration-150 ${
-                    isPinned
+                    isProfessional
+                      ? isPinned
+                        ? 'fill-[#0F766E] dark:fill-[#14B8A6] stroke-white dark:stroke-[#0F172A]'
+                        : isActive
+                        ? 'fill-white dark:fill-[#0F172A] stroke-[#0F766E] dark:stroke-[#2DD4BF]'
+                        : 'fill-white dark:fill-[#0F172A] stroke-[#0F766E] dark:stroke-[#14B8A6]'
+                      : isPinned
                       ? 'fill-[#FF5A1F] stroke-[#0E0E11] dark:stroke-[#FF5A1F]'
                       : isActive
                       ? 'fill-[#D8FF00] dark:fill-[#16161B] stroke-[#FF5A1F]'
@@ -254,7 +278,11 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
                   y={chartHeight - paddingBottom + 18}
                   textAnchor="middle"
                   className={`text-[11px] font-mono font-semibold transition-colors ${
-                    isActive ? 'fill-[#EA4A12] dark:fill-[#D8FF00] font-bold' : 'fill-[#52525E] dark:fill-[#9A9AA8]'
+                    isActive
+                      ? isProfessional
+                        ? 'fill-[#0F766E] dark:fill-[#2DD4BF] font-bold'
+                        : 'fill-[#EA4A12] dark:fill-[#D8FF00] font-bold'
+                      : 'fill-[#64748B] dark:fill-[#94A3B8]'
                   }`}
                 >
                   {formatDateShort(d.date)}
@@ -267,7 +295,11 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
         {activeTooltip && (
           <div
             key={activeTooltip.date}
-            className="vt-tooltip-pop absolute z-20 pointer-events-none bg-[#16161B] border-2 border-[#D8FF00] shadow-[3px_3px_0px_#000000] rounded-[8px] px-3 py-2 text-xs -mt-2.5 whitespace-nowrap"
+            className={`vt-tooltip-pop absolute z-20 pointer-events-none px-3 py-2 text-xs -mt-2.5 whitespace-nowrap ${
+              isProfessional
+                ? 'bg-[#0F172A] border border-slate-700 shadow-lg rounded-lg'
+                : 'bg-[#16161B] border-2 border-[#D8FF00] shadow-[3px_3px_0px_#000000] rounded-[8px]'
+            }`}
             style={{
               left: `${Math.min(Math.max(activeTooltip.x, 90), contentWidth - 90)}px`,
               top: `${Math.max(activeTooltip.y, 44)}px`,
@@ -275,44 +307,66 @@ export const DailyReportsChart: React.FC<DailyReportsChartProps> = ({
             }}
           >
             <div className="flex items-center justify-between gap-3">
-              <span className="font-bold text-[#F4F4F6] font-mono">
+              <span className="font-bold text-[#F8FAFC] font-mono">
                 {formatDateShort(activeTooltip.date)}
               </span>
               {vendorLabel ? (
-                <span className="text-[10px] font-mono font-bold text-[#D8FF00]">
+                <span
+                  className={`text-[10px] font-mono font-bold ${
+                    isProfessional ? 'text-[#2DD4BF]' : 'text-[#D8FF00]'
+                  }`}
+                >
                   {vendorLabel}
                 </span>
               ) : pinnedDate === activeTooltip.date ? (
-                <span className="text-[10px] font-mono font-bold text-[#FF5A1F]">Pinned</span>
+                <span
+                  className={`text-[10px] font-mono font-bold ${
+                    isProfessional ? 'text-amber-400' : 'text-[#FF5A1F]'
+                  }`}
+                >
+                  Pinned
+                </span>
               ) : null}
             </div>
-            <div className="text-[11px] text-[#9A9AA8] mt-1 flex items-center gap-2 font-mono">
+            <div className="text-[11px] text-slate-300 mt-1 flex items-center gap-2 font-mono">
               <span>
-                Total: <strong className="text-[#F4F4F6]">{activeTooltip.total}</strong>
+                Total: <strong className="text-white">{activeTooltip.total}</strong>
               </span>
               {activeTooltip.open_count !== undefined && (
-                <span className="text-[#FF5A1F]">OPEN: {activeTooltip.open_count}</span>
+                <span className={isProfessional ? 'text-amber-400' : 'text-[#FF5A1F]'}>
+                  OPEN: {activeTooltip.open_count}
+                </span>
               )}
               {activeTooltip.close_count !== undefined && (
-                <span className="text-[#4ADE80]">CLOSE: {activeTooltip.close_count}</span>
+                <span className="text-emerald-400">CLOSE: {activeTooltip.close_count}</span>
               )}
             </div>
           </div>
         )}
 
         {!loading && (data.length === 0 || data.every((d) => d.total === 0)) && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-[#9A9AA8] text-xs font-mono pointer-events-none">
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs font-mono pointer-events-none">
             <span>No reports for this period {vendorLabel ? `(${vendorLabel})` : ''}</span>
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-[#52525E] dark:text-[#9A9AA8] pt-1 px-1">
+      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 px-1">
         <span className="text-[10px] font-mono opacity-80">
           {pinnedDate ? 'Click active point again to unpin' : 'Hover or click any point to inspect'}
         </span>
         <span className="font-mono">
-          Total: <strong className="text-[#0E0E11] dark:text-[#D8FF00] font-bold"><AnimatedNumber value={totalReportsCount} /></strong> reports {vendorLabel ? `(${vendorLabel})` : ''}
+          Total:{' '}
+          <strong
+            className={`font-bold ${
+              isProfessional
+                ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                : 'text-[#0E0E11] dark:text-[#D8FF00]'
+            }`}
+          >
+            <AnimatedNumber value={totalReportsCount} />
+          </strong>{' '}
+          reports {vendorLabel ? `(${vendorLabel})` : ''}
         </span>
       </div>
     </div>

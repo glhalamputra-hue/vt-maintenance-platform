@@ -19,6 +19,7 @@ import {
 import { Modal } from './Modal.js';
 import { StatusBadge } from './Badge.js';
 import { apiRequest } from '../../services/api.js';
+import { useTheme } from '../../context/ThemeContext.js';
 import { AppModule } from '../../types/index.js';
 import { formatDate, formatVendorName } from '../../utils/format.js';
 
@@ -177,6 +178,7 @@ export const EntryNotificationModal: React.FC<EntryNotificationModalProps> = ({
   onNavigateToPmAll,
   userName
 }) => {
+  const { isProfessional } = useTheme();
   const [data, setData] = useState<EntryNotificationData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -1229,28 +1231,54 @@ export const EntryNotificationModal: React.FC<EntryNotificationModalProps> = ({
             <button
               type="button"
               onClick={() => setCcTab((prev) => (prev === 'open' ? null : 'open'))}
-              className={`zzz-chamfer-sm zzz-tactical-press relative text-left p-3.5 border-2 transition-all cursor-pointer overflow-hidden ${
-                ccTab === 'open'
-                  ? 'bg-[#251814] border-[#FF5A1F]'
-                  : 'bg-[#F8FAFC] dark:bg-[#1B1B23] border-[#E2E8F0] dark:border-[#FF5A1F]/40 hover:border-[#FF5A1F]'
-              }`}
+              className={
+                isProfessional
+                  ? `relative text-left p-3.5 rounded-xl border transition-all cursor-pointer overflow-hidden ${
+                      ccTab === 'open'
+                        ? 'bg-[#FFFBEB] dark:bg-[#F59E0B]/15 border-[#F59E0B] ring-2 ring-[#F59E0B]/20'
+                        : 'bg-[#F8FAFC] dark:bg-[#1E293B]/60 border-[#E2E8F0] dark:border-[#334155] hover:border-[#F59E0B]/70'
+                    }`
+                  : `zzz-chamfer-sm zzz-tactical-press relative text-left p-3.5 border-2 transition-all cursor-pointer overflow-hidden ${
+                      ccTab === 'open'
+                        ? 'bg-[#251814] border-[#FF5A1F]'
+                        : 'bg-[#F8FAFC] dark:bg-[#1B1B23] border-[#E2E8F0] dark:border-[#FF5A1F]/40 hover:border-[#FF5A1F]'
+                    }`
+              }
             >
-              <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-5 h-5 zzz-diagonal-accent-orange opacity-45" />
+              {!isProfessional && (
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-5 h-5 zzz-diagonal-accent-orange opacity-45" />
+              )}
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-[11px] font-black uppercase tracking-wider text-[#FF5A1F]">
+                <span
+                  className={
+                    isProfessional
+                      ? 'text-[11px] font-bold uppercase tracking-wider text-[#B45309] dark:text-[#FBBF24]'
+                      : 'font-display text-[11px] font-black uppercase tracking-wider text-[#FF5A1F]'
+                  }
+                >
                   All OPEN Status
                 </span>
-                <div className="zzz-chamfer-sm w-7 h-7 bg-[#FF5A1F]/15 border border-[#FF5A1F]/40 flex items-center justify-center text-[#FF5A1F]">
+                <div
+                  className={
+                    isProfessional
+                      ? 'w-7 h-7 rounded-lg bg-[#FEF3C7] dark:bg-[#F59E0B]/20 border border-[#FDE68A] dark:border-[#F59E0B]/30 flex items-center justify-center text-[#D97706] dark:text-[#FBBF24]'
+                      : 'zzz-chamfer-sm w-7 h-7 bg-[#FF5A1F]/15 border border-[#FF5A1F]/40 flex items-center justify-center text-[#FF5A1F]'
+                  }
+                >
                   <AlertCircle className="w-3.5 h-3.5" />
                 </div>
               </div>
               <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="text-2xl font-extrabold text-[#FF5A1F] tabular-nums font-mono">
+                <span
+                  className={`text-2xl font-extrabold tabular-nums font-mono ${
+                    isProfessional ? 'text-[#D97706] dark:text-[#FBBF24]' : 'text-[#FF5A1F]'
+                  }`}
+                >
                   {openCount}
                 </span>
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#9A9AA8]">Active / Open</span>
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">Active / Open</span>
               </div>
-              <p className="text-[11px] text-[#64748B] dark:text-[#8E8E9E] mt-0.5">
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                 Total tickets not yet closed
               </p>
             </button>
@@ -1321,11 +1349,15 @@ export const EntryNotificationModal: React.FC<EntryNotificationModalProps> = ({
           )}
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#262632] flex flex-wrap items-center justify-between gap-2">
+          <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleGoToOpenReports}
-              className="zzz-arcade-btn inline-flex items-center gap-1.5 px-4 py-2 font-display text-xs font-black uppercase tracking-wider text-[#0F766E] dark:text-[#D8FF00] bg-[#F0FDFA] dark:bg-[#1E1E26] hover:bg-[#dce8f6] dark:hover:bg-[#272733] transition-colors cursor-pointer"
+              className={
+                isProfessional
+                  ? 'inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] bg-[#F0FDFA] dark:bg-[#14B8A6]/15 border border-[#CCFBF1] dark:border-[#14B8A6]/30 hover:bg-[#CCFBF1] dark:hover:bg-[#14B8A6]/25 transition-colors cursor-pointer'
+                  : 'zzz-arcade-btn inline-flex items-center gap-1.5 px-4 py-2 font-display text-xs font-black uppercase tracking-wider text-[#0F766E] dark:text-[#D8FF00] bg-[#F0FDFA] dark:bg-[#1E1E26] hover:bg-[#dce8f6] dark:hover:bg-[#272733] transition-colors cursor-pointer'
+              }
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Open Active Reports ({openCount})
@@ -1334,7 +1366,11 @@ export const EntryNotificationModal: React.FC<EntryNotificationModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="zzz-arcade-btn px-5 py-2 font-display text-xs font-black uppercase tracking-wider text-[#0E0E11] bg-[#FF5A1F] hover:bg-[#FF7340] transition-colors cursor-pointer"
+              className={
+                isProfessional
+                  ? 'px-5 py-2 rounded-lg text-xs font-semibold text-white dark:text-[#042F2E] bg-[#0F172A] hover:bg-[#1E293B] dark:bg-[#14B8A6] dark:hover:bg-[#2DD4BF] transition-colors cursor-pointer'
+                  : 'zzz-arcade-btn px-5 py-2 font-display text-xs font-black uppercase tracking-wider text-[#0E0E11] bg-[#FF5A1F] hover:bg-[#FF7340] transition-colors cursor-pointer'
+              }
             >
               Close
             </button>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { playUiSound } from '../../utils/soundEffects.js';
 
 export const SPRING_BOUNCY = {
   type: 'spring' as const,
@@ -42,6 +43,7 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
   className = ''
 }) => {
   const [display, setDisplay] = useState<number>(value);
+  const [popKey, setPopKey] = useState<number>(0);
   const prevValueRef = useRef<number>(value);
 
   useEffect(() => {
@@ -53,6 +55,8 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
       setDisplay(endVal);
       return;
     }
+
+    setPopKey((k) => k + 1);
 
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setDisplay(endVal);
@@ -81,7 +85,10 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
   }, [value, duration]);
 
   return (
-    <span className={`tabular-nums ${className}`}>
+    <span
+      key={popKey > 0 ? `num-${popKey}` : undefined}
+      className={`tabular-nums inline-block ${popKey > 0 ? 'zzz-number-pop' : ''} ${className}`}
+    >
       {prefix}
       {format(display)}
       {suffix}
@@ -170,6 +177,13 @@ export function SlidingTabGroup<T extends string>({
   size = 'md',
   className = ''
 }: SlidingTabGroupProps<T>) {
+  const handleSelect = (id: T) => {
+    if (id !== value) {
+      playUiSound('tab');
+    }
+    onChange(id);
+  };
+
   if (variant === 'segmented') {
     return (
       <div
@@ -181,7 +195,8 @@ export function SlidingTabGroup<T extends string>({
             <button
               key={opt.id}
               type="button"
-              onClick={() => onChange(opt.id)}
+              data-zzz-custom-sound="true"
+              onClick={() => handleSelect(opt.id)}
               className={`zzz-chamfer-sm relative ${
                 size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'h-7 px-3 text-xs'
               } font-display font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -215,9 +230,10 @@ export function SlidingTabGroup<T extends string>({
           <motion.button
             key={opt.id}
             type="button"
+            data-zzz-custom-sound="true"
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => onChange(opt.id)}
+            onClick={() => handleSelect(opt.id)}
             className={`zzz-chamfer-sm relative ${
               size === 'sm' ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-3 text-xs'
             } font-display font-bold uppercase tracking-wider border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
