@@ -24,26 +24,26 @@ function createMemoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
-test('default native skin is professional and defaults to light mode while zzz defaults to dark', () => {
-  assert.equal(DEFAULT_SKIN, 'professional');
-  assert.equal(DEFAULT_THEME_BY_SKIN.professional, 'light');
+test('default native skin is zzz (dark) while professional defaults to light mode', () => {
+  assert.equal(DEFAULT_SKIN, 'zzz');
   assert.equal(DEFAULT_THEME_BY_SKIN.zzz, 'dark');
+  assert.equal(DEFAULT_THEME_BY_SKIN.professional, 'light');
 
   const initial = readInitialSkinAndThemes(createMemoryStorage());
-  assert.equal(initial.skin, 'professional');
-  assert.equal(initial.themes.professional, 'light');
+  assert.equal(initial.skin, 'zzz');
   assert.equal(initial.themes.zzz, 'dark');
+  assert.equal(initial.themes.professional, 'light');
 });
 
 test('reads saved skin and independent per-skin light/dark themes', () => {
   const storage = createMemoryStorage({
-    [SKIN_STORAGE_KEY]: 'zzz',
+    [SKIN_STORAGE_KEY]: 'professional',
     [PRO_THEME_STORAGE_KEY]: 'dark',
     [ZZZ_THEME_STORAGE_KEY]: 'light'
   });
 
   const result = readInitialSkinAndThemes(storage);
-  assert.equal(result.skin, 'zzz');
+  assert.equal(result.skin, 'professional');
   assert.equal(result.themes.professional, 'dark');
   assert.equal(result.themes.zzz, 'light');
 });
@@ -54,14 +54,15 @@ test('falls back to legacy ZZZ theme key if dedicated zzz key is absent', () => 
   });
 
   const result = readInitialSkinAndThemes(storage);
-  assert.equal(result.skin, 'professional');
-  assert.equal(result.themes.professional, 'light');
+  assert.equal(result.skin, 'zzz');
   assert.equal(result.themes.zzz, 'light');
+  assert.equal(result.themes.professional, 'light');
 });
 
-test('invalid storage values safely fall back to professional + light', () => {
-  assert.equal(normalizeSkin('office'), 'professional');
-  assert.equal(normalizeSkin(null), 'professional');
+test('invalid storage values safely fall back to zzz + dark (and light for professional)', () => {
+  assert.equal(normalizeSkin('office'), 'zzz');
+  assert.equal(normalizeSkin(null), 'zzz');
+  assert.equal(normalizeSkin('professional'), 'professional');
 
   const storage = createMemoryStorage({
     [SKIN_STORAGE_KEY]: 'unknown-skin',
@@ -69,9 +70,9 @@ test('invalid storage values safely fall back to professional + light', () => {
     [ZZZ_THEME_STORAGE_KEY]: 'neon'
   });
   const result = readInitialSkinAndThemes(storage);
-  assert.equal(result.skin, 'professional');
-  assert.equal(result.themes.professional, 'light');
+  assert.equal(result.skin, 'zzz');
   assert.equal(result.themes.zzz, 'dark');
+  assert.equal(result.themes.professional, 'light');
 });
 
 test('toggling or setting theme only mutates active skin preference', () => {

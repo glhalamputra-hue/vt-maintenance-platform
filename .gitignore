@@ -1,13 +1,30 @@
+# Dependencies & build outputs
 node_modules/
 build/
 dist/
 coverage/
+api/index.js
+*.tsbuildinfo
+
+# OS & editor files
 .DS_Store
+Thumbs.db
 *.log
-.env*
+
+# Environment secrets (keep .env.example tracked)
+.env
+.env.*
 !.env.example
+
+# Platform & test artifacts
 .aistudio/
 .playwright-cli/
+.vercel/
+playwright-report/
+test-results/
+
+# Local SQLite / database dumps
 *.sqlite
 *.db
+*.sql
 data/*.sqlite

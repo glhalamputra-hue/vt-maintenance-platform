@@ -23,7 +23,7 @@ export const PRO_THEME_STORAGE_KEY = 'gi_theme_professional';
 export const ZZZ_THEME_STORAGE_KEY = 'gi_theme_zzz';
 export const LEGACY_ZZZ_THEME_KEY = 'gi_zzz_theme';
 
-export const DEFAULT_SKIN: AppSkin = 'professional';
+export const DEFAULT_SKIN: AppSkin = 'zzz';
 
 export const DEFAULT_THEME_BY_SKIN: PerSkinThemeMap = {
   professional: 'light',
@@ -36,8 +36,8 @@ export interface StorageLike {
 }
 
 export function normalizeSkin(value: string | null | undefined): AppSkin {
-  if (value === 'zzz') return 'zzz';
-  return 'professional';
+  if (value === 'professional') return 'professional';
+  return 'zzz';
 }
 
 export function normalizeThemeForSkin(

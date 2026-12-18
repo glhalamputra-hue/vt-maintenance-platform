@@ -28,7 +28,7 @@ export interface CommandPaletteItem {
 export function buildCommandItems(
   role: string | undefined,
   isDark: boolean,
-  skin: AppSkin = 'professional'
+  skin: AppSkin = 'zzz'
 ): CommandPaletteItem[] {
   const isAdmin = role === 'Admin';
   const isCoordinator = role === 'Coordinator';
@@ -249,8 +249,8 @@ export function buildCommandItems(
       id: 'act-switch-skin',
       label: isZzz ? 'Ganti ke Skin Profesional' : 'Ganti ke Skin ZZZ',
       subtitle: isZzz
-        ? 'Kembali ke tampilan Corporate Modern & Bersih (Default)'
-        : 'Aktifkan tampilan aksi Zenless Zone Zero + Bangboo Squad',
+        ? 'Aktifkan tampilan Corporate Modern & Bersih'
+        : 'Kembali ke tampilan aksi Zenless Zone Zero + Bangboo Squad (Default)',
       category: 'Aksi Cepat',
       keywords: isZzz
         ? ['skin', 'profesional', 'professional', 'corporate', 'bersih', 'tampilan', 'ganti']

@@ -673,20 +673,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     >
                       <button
                         type="button"
-                        data-testid="skin-btn-professional"
-                        aria-pressed={skin === 'professional'}
-                        onClick={() => setSkin('professional')}
-                        className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
-                          skin === 'professional'
-                            ? 'bg-[#0F766E] text-white shadow-xs'
-                            : `${mutedTextClass} hover:text-[#0F172A] dark:hover:text-white`
-                        }`}
-                      >
-                        <Briefcase className="w-3.5 h-3.5 shrink-0" />
-                        <span>Profesional</span>
-                      </button>
-                      <button
-                        type="button"
                         data-testid="skin-btn-zzz"
                         aria-pressed={skin === 'zzz'}
                         onClick={() => setSkin('zzz')}
@@ -698,6 +684,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       >
                         <Sparkles className="w-3.5 h-3.5 shrink-0" />
                         <span>ZZZ</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="skin-btn-professional"
+                        aria-pressed={skin === 'professional'}
+                        onClick={() => setSkin('professional')}
+                        className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                          skin === 'professional'
+                            ? 'bg-[#0F766E] text-white shadow-xs'
+                            : `${mutedTextClass} hover:text-[#0F172A] dark:hover:text-white`
+                        }`}
+                      >
+                        <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                        <span>Profesional</span>
                       </button>
                     </div>
                   </div>

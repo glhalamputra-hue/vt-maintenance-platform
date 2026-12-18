@@ -1,15 +1,18 @@
 {
-  "name": "react-example",
+  "name": "grand-indonesia-vt-ops",
+  "version": "1.0.0",
+  "description": "Vertical Transit Maintenance & Operations Platform (Grand Indonesia Portfolio Edition) with Dual-Skin UI (Native ZZZ Neo-Brutalist & Corporate Modern Profesional).",
   "private": true,
-  "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "start": "tsx server.ts",
     "build": "vite build && esbuild api/handler.ts --bundle --platform=node --format=esm --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" --outfile=api/index.js",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "clean": "rm -rf dist api/index.js server.js",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/utils/*.test.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
